@@ -1,0 +1,44 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      # @vitejs/plugin-react は peer として対応する vite のメジャーを要求するため、
+      # vite と plugin-react は同時更新が必須。同時更新が必要な組み合わせは
+      # 個別 PR では CI が通らないので、まとめて1つの PR にする
+      vite-stack:
+        patterns:
+          - "vite"
+          - "@vitejs/plugin-react"
+        update-types:
+          - major
+          - minor
+          - patch
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    # TypeScript はサイドバイサイド構成にしている（design.md「TypeScript のサイドバイサイド構成」参照）:
+    #   - パッケージ名 `typescript` の実体は互換パッケージ @typescript/typescript6
+    #     （TS 6 のコンパイラ API を提供し、typescript-eslint が使う）
+    #   - TS 7 本体は `@typescript/native`（npm:typescript@^7）の alias で入れ、`tsc` を提供する
+    # そのため typescript のメジャー更新 ignore は不要になった（`typescript` の名前で来る更新は
+    # 互換パッケージの 6 系の範囲内であり、7 系の更新は @typescript/native 側に来る）。
+    # typescript-eslint が TS 7.1 以降の API に対応した時点で、alias を外して通常の
+    # typescript@^7 に戻すこと（対応状況: https://github.com/typescript-eslint/typescript-eslint/issues/10940）
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5

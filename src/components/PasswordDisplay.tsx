@@ -1,0 +1,56 @@
+import { Button, Group, Paper, Progress, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
+import { strengthLabel } from '../domain/logic';
+
+interface PasswordDisplayProps {
+  password: string;
+  entropyBits: number;
+}
+
+const STRENGTH_COLORS: Record<string, string> = {
+  弱い: 'red',
+  普通: 'yellow',
+  強い: 'teal',
+  非常に強い: 'green',
+};
+
+/** 生成結果の表示とコピー、強度の目安表示。 */
+export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps) {
+  // コピー済み表示は「そのパスワードをコピーしたとき」だけ出す（再生成で自動的に戻る）
+  const [copiedPassword, setCopiedPassword] = useState<string | null>(null);
+  const copied = copiedPassword === password;
+  const label = strengthLabel(entropyBits);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(password);
+      setCopiedPassword(password);
+    } catch {
+      setCopiedPassword(null);
+    }
+  };
+
+  return (
+    <Stack gap="sm">
+      <Paper withBorder p="md" radius="md">
+        <Text
+          ff="monospace"
+          size="lg"
+          style={{ wordBreak: 'break-all' }}
+          aria-label="生成されたパスワード"
+        >
+          {password}
+        </Text>
+      </Paper>
+      <Group justify="space-between" align="center">
+        <Text size="sm" c="dimmed">
+          強度の目安: {label}（約{Math.round(entropyBits)}ビット）
+        </Text>
+        <Button variant="light" onClick={handleCopy}>
+          {copied ? 'コピーしました' : 'コピー'}
+        </Button>
+      </Group>
+      <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
+    </Stack>
+  );
+}

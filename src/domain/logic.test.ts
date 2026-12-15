@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHARSETS,
+  DEFAULT_OPTIONS,
+  MAX_LENGTH,
+  MIN_LENGTH,
+  estimateEntropyBits,
+  generatePassword,
+  normalizeOptions,
+  secureRandomInt,
+  selectedCharsets,
+  strengthLabel,
+} from './logic';
+import type { PasswordOptions } from './types';
+
+/** 常に0を返す決定的な乱数。生成結果の検証用。 */
+const zeroRandom = () => 0;
+
+/** 決定的な疑似乱数（線形合同法）。分布の偏りなく文字が混ざることの確認用。 */
+function seededRandom(seed: number) {
+  let state = seed;
+  return (maxExclusive: number) => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state % maxExclusive;
+  };
+}
+
+const allOn: PasswordOptions = {
+  length: 16,
+  lowercase: true,
+  uppercase: true,
+  digits: true,
+  symbols: true,
+};
+
+describe('selectedCharsets', () => {
+  it('有効な文字種だけを返す', () => {
+    expect(selectedCharsets({ ...allOn, uppercase: false, symbols: false })).toEqual([
+      CHARSETS.lowercase,
+      CHARSETS.digits,
+    ]);
+  });
+
+  it('全て無効なら小文字にフォールバックする', () => {
+    expect(
+      selectedCharsets({
+        length: 16,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
+        symbols: false,
+      }),
+    ).toEqual([CHARSETS.lowercase]);
+  });
+});
+
+describe('normalizeOptions', () => {
+  it('長さを8〜64に丸める', () => {
+    expect(normalizeOptions({ ...allOn, length: 1 }).length).toBe(MIN_LENGTH);
+    expect(normalizeOptions({ ...allOn, length: 1000 }).length).toBe(MAX_LENGTH);
+    expect(normalizeOptions({ ...allOn, length: 16.6 }).length).toBe(17);
+  });
+
+  it('数値でない長さは既定値にする', () => {
+    expect(normalizeOptions({ ...allOn, length: Number.NaN }).length).toBe(DEFAULT_OPTIONS.length);
+  });
+});
+
+describe('generatePassword', () => {
+  it('指定した長さのパスワードを生成する', () => {
+    expect(generatePassword({ ...allOn, length: 8 }, seededRandom(1))).toHaveLength(8);
+    expect(generatePassword({ ...allOn, length: 64 }, seededRandom(1))).toHaveLength(64);
+  });
+
+  it('長さが範囲外でも8〜64に丸めて生成する', () => {
+    expect(generatePassword({ ...allOn, length: 2 }, seededRandom(1))).toHaveLength(MIN_LENGTH);
+    expect(generatePassword({ ...allOn, length: 500 }, seededRandom(1))).toHaveLength(MAX_LENGTH);
+  });
+
+  it('有効な文字種の文字だけを使う', () => {
+    const password = generatePassword(
+      { length: 32, lowercase: true, uppercase: false, digits: true, symbols: false },
+      seededRandom(42),
+    );
+    expect(password).toMatch(/^[a-z0-9]+$/);
+  });
+
+  it('有効な各文字種から最低1文字含める', () => {
+    // 乱数が常に0でも保証が崩れないこと
+    const password = generatePassword(allOn, zeroRandom);
+    expect(password).toMatch(/[a-z]/);
+    expect(password).toMatch(/[A-Z]/);
+    expect(password).toMatch(/[0-9]/);
+    expect([...password].some((ch) => CHARSETS.symbols.includes(ch))).toBe(true);
+  });
+
+  it('全ての文字種が無効でも小文字で生成する', () => {
+    const password = generatePassword(
+      { length: 12, lowercase: false, uppercase: false, digits: false, symbols: false },
+      seededRandom(7),
+    );
+    expect(password).toMatch(/^[a-z]{12}$/);
+  });
+
+  it('乱数が違えば結果も変わりうる', () => {
+    const a = generatePassword(allOn, seededRandom(1));
+    const b = generatePassword(allOn, seededRandom(2));
+    expect(a).not.toBe(b);
+  });
+});
+
+describe('secureRandomInt', () => {
+  it('0以上max未満の整数を返す', () => {
+    for (let i = 0; i < 200; i += 1) {
+      const value = secureRandomInt(10);
+      expect(Number.isInteger(value)).toBe(true);
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThan(10);
+    }
+  });
+
+  it('maxが1なら常に0を返す', () => {
+    expect(secureRandomInt(1)).toBe(0);
+  });
+});
+
+describe('estimateEntropyBits', () => {
+  it('長さ×log2(文字プールサイズ)で概算する', () => {
+    const poolSize =
+      CHARSETS.lowercase.length +
+      CHARSETS.uppercase.length +
+      CHARSETS.digits.length +
+      CHARSETS.symbols.length;
+    expect(estimateEntropyBits(allOn)).toBeCloseTo(16 * Math.log2(poolSize));
+  });
+
+  it('長くするほど・文字種が多いほど大きくなる', () => {
+    expect(estimateEntropyBits({ ...allOn, length: 32 })).toBeGreaterThan(
+      estimateEntropyBits(allOn),
+    );
+    expect(estimateEntropyBits({ ...allOn, symbols: false })).toBeLessThan(
+      estimateEntropyBits(allOn),
+    );
+  });
+});
+
+describe('strengthLabel', () => {
+  it('エントロピーに応じて段階表示する', () => {
+    expect(strengthLabel(20)).toBe('弱い');
+    expect(strengthLabel(50)).toBe('普通');
+    expect(strengthLabel(70)).toBe('強い');
+    expect(strengthLabel(100)).toBe('非常に強い');
+  });
+});

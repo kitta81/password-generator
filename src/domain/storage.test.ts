@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_OPTIONS } from './logic';
+import { SETTINGS_KEY, loadSettings, saveSettings } from './storage';
+import type { PasswordOptions } from './types';
+
+const options: PasswordOptions = {
+  length: 24,
+  lowercase: true,
+  uppercase: false,
+  digits: true,
+  symbols: true,
+};
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+describe('loadSettings / saveSettings', () => {
+  it('保存した設定を読み戻せる', () => {
+    saveSettings(options);
+    expect(loadSettings()).toEqual(options);
+  });
+
+  it('未保存なら既定値を返す', () => {
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+  });
+
+  it('壊れたJSONなら既定値を返す', () => {
+    localStorage.setItem(SETTINGS_KEY, '{broken');
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+  });
+
+  it('未知のスキーマバージョンなら既定値を返す', () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ version: 99, options }));
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+  });
+
+  it('不正な値は正規化して読む（長さの丸め・型違いは既定値）', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 1,
+        options: { length: 1000, lowercase: 'yes', uppercase: false, digits: true, symbols: false },
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      length: 64,
+      lowercase: DEFAULT_OPTIONS.lowercase,
+      uppercase: false,
+      digits: true,
+      symbols: false,
+    });
+  });
+
+  it('保存するのは設定だけで、パスワードは含めない', () => {
+    saveSettings(options);
+    const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    expect(Object.keys(parsed).sort()).toEqual(['options', 'version']);
+    expect(Object.keys(parsed.options as Record<string, unknown>).sort()).toEqual([
+      'digits',
+      'length',
+      'lowercase',
+      'symbols',
+      'uppercase',
+    ]);
+  });
+});

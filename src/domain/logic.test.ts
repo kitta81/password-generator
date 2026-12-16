@@ -157,8 +157,7 @@ describe('strengthLabel', () => {
 
 describe('estimateCrackTimeLabel', () => {
   // 平均で探索空間の半分を試す前提: 秒数 = 2^(bits-1) / 毎秒試行回数
-  const bitsForSeconds = (seconds: number) =>
-    1 + Math.log2(CRACK_GUESSES_PER_SECOND * seconds);
+  const bitsForSeconds = (seconds: number) => 1 + Math.log2(CRACK_GUESSES_PER_SECOND * seconds);
   const yearSeconds = 365.25 * 24 * 60 * 60;
 
   it('試行速度の前提は毎秒100億回である', () => {
@@ -182,9 +181,7 @@ describe('estimateCrackTimeLabel', () => {
   it('万年・億年・兆年で表示する', () => {
     expect(estimateCrackTimeLabel(bitsForSeconds(50_000 * yearSeconds))).toBe('約5万年');
     expect(estimateCrackTimeLabel(bitsForSeconds(300_000_000 * yearSeconds))).toBe('約3億年');
-    expect(estimateCrackTimeLabel(bitsForSeconds(2_000_000_000_000 * yearSeconds))).toBe(
-      '約2兆年',
-    );
+    expect(estimateCrackTimeLabel(bitsForSeconds(2_000_000_000_000 * yearSeconds))).toBe('約2兆年');
   });
 
   it('極端に大きい値でも指数表記で短く表示する', () => {

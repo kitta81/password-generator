@@ -1,6 +1,6 @@
 import { Button, Group, Paper, Progress, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
-import { strengthLabel } from '../domain/logic';
+import { estimateCrackTimeLabel, strengthLabel } from '../domain/logic';
 
 interface PasswordDisplayProps {
   password: string;
@@ -51,6 +51,10 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
         </Button>
       </Group>
       <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
+      <Text size="sm" c="dimmed">
+        推定解読時間: {estimateCrackTimeLabel(entropyBits)}
+        （平均で探索空間の半分を試す前提、毎秒100億回のオフライン総当たり想定の概算）
+      </Text>
     </Stack>
   );
 }

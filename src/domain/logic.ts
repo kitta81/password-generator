@@ -95,3 +95,74 @@ export function strengthLabel(bits: number): string {
   if (bits < 80) return '強い';
   return '非常に強い';
 }
+
+/**
+ * 推定解読時間の前提とする試行速度（回/秒）。
+ * 高速なハッシュに対するオフライン総当たりを想定した概算で、
+ * 実際の解読時間はハッシュ方式・攻撃者の機材で大きく変わる。
+ */
+export const CRACK_GUESSES_PER_SECOND = 10_000_000_000;
+
+const YEAR_SECONDS = 365.25 * 24 * 60 * 60;
+
+/** 表示単位（秒数, ラベル）。小さい順。 */
+const CRACK_TIME_UNITS: readonly (readonly [number, string])[] = [
+  [1, '秒'],
+  [60, '分'],
+  [60 * 60, '時間'],
+  [24 * 60 * 60, '日'],
+  [YEAR_SECONDS, '年'],
+  [YEAR_SECONDS * 10_000, '万年'],
+  [YEAR_SECONDS * 100_000_000, '億年'],
+  [YEAR_SECONDS * 1_000_000_000_000, '兆年'],
+  [YEAR_SECONDS * 10_000_000_000_000_000, '京年'],
+];
+
+/** 値を読みやすく丸める（10未満は小数1桁、それ以上は整数）。 */
+function roundCrackTimeValue(value: number): number {
+  return value < 10 ? Math.round(value * 10) / 10 : Math.round(value);
+}
+
+/**
+ * エントロピーの概算から推定解読時間を読みやすい文字列で返す。
+ * 平均で探索空間の半分（2^(bits-1)通り）を毎秒 CRACK_GUESSES_PER_SECOND 回
+ * 試す前提。桁あふれを避けるため対数で計算し、極端に大きい値は
+ * 「約1.7×10^106年」のような指数表記にする。
+ */
+export function estimateCrackTimeLabel(bits: number): string {
+  if (Number.isNaN(bits) || bits === Number.POSITIVE_INFINITY) return '推定不可';
+  if (bits <= 0) return '1秒未満';
+
+  const log10Seconds = (bits - 1) * Math.log10(2) - Math.log10(CRACK_GUESSES_PER_SECOND);
+  if (log10Seconds < 0) return '1秒未満';
+
+  // 京年の1万倍（10^20年）以上は指数表記にする
+  const log10Years = log10Seconds - Math.log10(YEAR_SECONDS);
+  if (log10Years >= 20) {
+    let exponent = Math.floor(log10Years);
+    let mantissa = Math.round(10 ** (log10Years - exponent) * 10) / 10;
+    if (mantissa >= 10) {
+      mantissa = 1;
+      exponent += 1;
+    }
+    return `約${mantissa.toFixed(1)}×10^${exponent}年`;
+  }
+
+  const seconds = 10 ** log10Seconds;
+  let unitIndex = 0;
+  while (unitIndex + 1 < CRACK_TIME_UNITS.length && seconds >= CRACK_TIME_UNITS[unitIndex + 1][0]) {
+    unitIndex += 1;
+  }
+  let value = roundCrackTimeValue(seconds / CRACK_TIME_UNITS[unitIndex][0]);
+  // 丸めで次の単位に達したら繰り上げる（例: 59.6秒 → 約1分）
+  while (
+    unitIndex + 1 < CRACK_TIME_UNITS.length &&
+    value >= CRACK_TIME_UNITS[unitIndex + 1][0] / CRACK_TIME_UNITS[unitIndex][0]
+  ) {
+    value = roundCrackTimeValue(
+      value / (CRACK_TIME_UNITS[unitIndex + 1][0] / CRACK_TIME_UNITS[unitIndex][0]),
+    );
+    unitIndex += 1;
+  }
+  return `約${value}${CRACK_TIME_UNITS[unitIndex][1]}`;
+}

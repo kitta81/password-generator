@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHARSETS,
+  CRACK_GUESSES_PER_SECOND,
   DEFAULT_OPTIONS,
   MAX_LENGTH,
   MIN_LENGTH,
+  estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
   normalizeOptions,
@@ -150,5 +152,49 @@ describe('strengthLabel', () => {
     expect(strengthLabel(50)).toBe('普通');
     expect(strengthLabel(70)).toBe('強い');
     expect(strengthLabel(100)).toBe('非常に強い');
+  });
+});
+
+describe('estimateCrackTimeLabel', () => {
+  // 平均で探索空間の半分を試す前提: 秒数 = 2^(bits-1) / 毎秒試行回数
+  const bitsForSeconds = (seconds: number) => 1 + Math.log2(CRACK_GUESSES_PER_SECOND * seconds);
+  const yearSeconds = 365.25 * 24 * 60 * 60;
+
+  it('試行速度の前提は毎秒100億回である', () => {
+    expect(CRACK_GUESSES_PER_SECOND).toBe(10_000_000_000);
+  });
+
+  it('秒・分・時間・日・年で表示する', () => {
+    expect(estimateCrackTimeLabel(bitsForSeconds(30))).toBe('約30秒');
+    expect(estimateCrackTimeLabel(bitsForSeconds(30 * 60))).toBe('約30分');
+    expect(estimateCrackTimeLabel(bitsForSeconds(12 * 3600))).toBe('約12時間');
+    expect(estimateCrackTimeLabel(bitsForSeconds(100 * 86400))).toBe('約100日');
+    expect(estimateCrackTimeLabel(bitsForSeconds(5 * yearSeconds))).toBe('約5年');
+  });
+
+  it('単位の境界で繰り上がる', () => {
+    expect(estimateCrackTimeLabel(bitsForSeconds(59))).toBe('約59秒');
+    expect(estimateCrackTimeLabel(bitsForSeconds(60))).toBe('約1分');
+    expect(estimateCrackTimeLabel(bitsForSeconds(3600))).toBe('約1時間');
+  });
+
+  it('万年・億年・兆年で表示する', () => {
+    expect(estimateCrackTimeLabel(bitsForSeconds(50_000 * yearSeconds))).toBe('約5万年');
+    expect(estimateCrackTimeLabel(bitsForSeconds(300_000_000 * yearSeconds))).toBe('約3億年');
+    expect(estimateCrackTimeLabel(bitsForSeconds(2_000_000_000_000 * yearSeconds))).toBe('約2兆年');
+  });
+
+  it('極端に大きい値でも指数表記で短く表示する', () => {
+    // 最大設定（64文字・全文字種）のエントロピーは約412ビット
+    expect(estimateCrackTimeLabel(412)).toMatch(/^約\d\.\d×10\^106年$/);
+    expect(estimateCrackTimeLabel(10_000)).toMatch(/^約\d\.\d×10\^\d+年$/);
+  });
+
+  it('小さい値・境界値でも破綻しない', () => {
+    expect(estimateCrackTimeLabel(10)).toBe('1秒未満');
+    expect(estimateCrackTimeLabel(0)).toBe('1秒未満');
+    expect(estimateCrackTimeLabel(-10)).toBe('1秒未満');
+    expect(estimateCrackTimeLabel(Number.NaN)).toBe('推定不可');
+    expect(estimateCrackTimeLabel(Number.POSITIVE_INFINITY)).toBe('推定不可');
   });
 });

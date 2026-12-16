@@ -24,6 +24,13 @@ describe('App', () => {
     expect(screen.getByText(/強度の目安:/)).toBeInTheDocument();
   });
 
+  it('推定解読時間と推定前提を表示する', () => {
+    render(<App />);
+    expect(screen.getByText(/推定解読時間:/)).toBeInTheDocument();
+    expect(screen.getByText(/毎秒100億回/)).toBeInTheDocument();
+    expect(screen.getByText(/平均で探索空間の半分/)).toBeInTheDocument();
+  });
+
   it('長さを変更するとその長さで再生成される', () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText('パスワードの長さ'), { target: { value: '24' } });

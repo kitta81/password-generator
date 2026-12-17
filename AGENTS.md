@@ -31,7 +31,7 @@
 
 - 長さと文字種を選んでランダムなパスワードを生成するミニアプリ。公開先は GitHub Pages（https://kitta81.github.io/password-generator/）
 - UIライブラリは Mantine。独自CSSは持たない方針
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（長さ・文字種）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 1`）。生成したパスワードは保存も送信もしない
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（長さ・文字種）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 2`）。生成したパスワードは保存も送信もしない
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 

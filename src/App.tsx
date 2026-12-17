@@ -5,6 +5,7 @@ import {
   Group,
   MantineProvider,
   NumberInput,
+  Radio,
   Slider,
   Stack,
   Text,
@@ -14,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { PasswordDisplay } from './components/PasswordDisplay';
 import { MAX_LENGTH, MIN_LENGTH, estimateEntropyBits, generatePassword } from './domain/logic';
 import { loadSettings, saveSettings } from './domain/storage';
-import type { PasswordOptions } from './domain/types';
+import type { PasswordOptions, SymbolSet } from './domain/types';
 
 type CharsetKey = 'lowercase' | 'uppercase' | 'digits' | 'symbols';
 
@@ -42,6 +43,10 @@ export default function App() {
     const length = typeof value === 'number' ? value : Number(value);
     if (!Number.isFinite(length)) return;
     applyOptions({ ...options, length });
+  };
+
+  const handleSymbolSetChange = (value: string) => {
+    applyOptions({ ...options, symbolSet: value as SymbolSet });
   };
 
   const handleCharsetToggle = (key: CharsetKey, checked: boolean) => {
@@ -102,6 +107,19 @@ export default function App() {
                 />
               ))}
             </Group>
+            <Radio.Group
+              label="記号セット"
+              value={options.symbolSet}
+              onChange={handleSymbolSetChange}
+            >
+              <Group gap="md" mt="xs">
+                <Radio value="minimal" label="少なめ" disabled={!options.symbols} />
+                <Radio value="standard" label="標準" disabled={!options.symbols} />
+              </Group>
+            </Radio.Group>
+            <Text size="sm" c="dimmed">
+              少なめは !@#$%^&amp;*-_ の10文字、標準は括弧などを含む26文字です。
+            </Text>
           </Stack>
         </Stack>
       </Container>

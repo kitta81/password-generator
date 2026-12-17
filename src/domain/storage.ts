@@ -6,7 +6,7 @@ import type { PasswordOptions } from './types';
  * 生成したパスワードは保存しない。
  */
 export const SETTINGS_KEY = 'password-generator-settings';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 interface StoredSettings {
   version: number;
@@ -24,6 +24,8 @@ function parseOptions(value: unknown): PasswordOptions {
     uppercase: bool('uppercase'),
     digits: bool('digits'),
     symbols: bool('symbols'),
+    // version 1 には記号セットが無いため、欠けていれば標準として移行する
+    symbolSet: raw.symbolSet === 'minimal' ? 'minimal' : 'standard',
   });
 }
 
@@ -32,7 +34,8 @@ export function loadSettings(): PasswordOptions {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_OPTIONS };
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
-    if (parsed.version !== SCHEMA_VERSION) return { ...DEFAULT_OPTIONS };
+    // version 1（記号セット導入前）も移行して読む。それ以外の未知バージョンは既定値
+    if (parsed.version !== SCHEMA_VERSION && parsed.version !== 1) return { ...DEFAULT_OPTIONS };
     return parseOptions(parsed.options);
   } catch {
     return { ...DEFAULT_OPTIONS };

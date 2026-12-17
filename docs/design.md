@@ -9,14 +9,14 @@
 - 保存するのは設定（長さ・文字種）のみで、localStorage に置く。生成したパスワードは保存も送信もしない。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                             | 主な公開物                                                                                                                                                                         | 役割                                                               |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `src/domain/types.ts`                | `PasswordOptions`                                                                                                                                                                  | 設定の形の定義                                                     |
-| `src/domain/logic.ts`                | `generatePassword` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
-| `src/domain/storage.ts`              | `loadSettings` / `saveSettings`                                                                                                                                                    | localStorage への設定の保存・読み込みと、壊れたデータの防御        |
-| `src/components/PasswordDisplay.tsx` | `PasswordDisplay`                                                                                                                                                                  | 生成結果の表示、コピー、強度の目安表示                             |
-| `src/App.tsx`                        | `App` コンポーネント                                                                                                                                                               | 組み立て専用。設定と生成結果の状態、設定変更時の再生成、保存の同期 |
-| `src/main.tsx`                       | —                                                                                                                                                                                  | エントリポイント                                                   |
+| ファイル                             | 主な公開物                                                                                                                                                                                         | 役割                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/domain/types.ts`                | `PasswordOptions`                                                                                                                                                                                  | 設定の形の定義                                                     |
+| `src/domain/logic.ts`                | `generatePassword` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` / `SYMBOL_SETS` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
+| `src/domain/storage.ts`              | `loadSettings` / `saveSettings`                                                                                                                                                                    | localStorage への設定の保存・読み込みと、壊れたデータの防御        |
+| `src/components/PasswordDisplay.tsx` | `PasswordDisplay`                                                                                                                                                                                  | 生成結果の表示、コピー、強度の目安表示                             |
+| `src/App.tsx`                        | `App` コンポーネント                                                                                                                                                                               | 組み立て専用。設定と生成結果の状態、設定変更時の再生成、保存の同期 |
+| `src/main.tsx`                       | —                                                                                                                                                                                                  | エントリポイント                                                   |
 
 ## 2. 状態と更新
 
@@ -29,13 +29,13 @@
 
 - 有効な各文字種から最低1文字を選び、残りは有効な全文字種のプールから選ぶ。最後に Fisher-Yates シャッフルして、保証分の位置が偏らないようにする
 - 乱数は `secureRandomInt`（`crypto.getRandomValues` + 棄却サンプリングで剰余の偏りを除去）を既定とし、`generatePassword` には引数で注入できる形にしてテスト可能にする。`Math.random` は使わない
-- 長さは `normalizeOptions` で8〜64の整数に丸める
+- 長さは `normalizeOptions` で8〜64の整数に丸める。記号セットは `SYMBOL_SETS`（少なめ `!@#$%^&*-_`／標準26文字）から `symbolSet` で選び、不正な値は標準に正規化する。エントロピー概算も選択中の記号セットのプールサイズで計算する
 - 強度の概算はエントロピー（長さ × log2(文字プールサイズ)）で、40/60/80ビットを境に弱い／普通／強い／非常に強いと表示する
 - 推定解読時間は、平均で探索空間の半分（2^(ビット数-1)通り）を毎秒100億回（`CRACK_GUESSES_PER_SECOND`）試す前提で計算する。最大設定では約412ビットとなり秒数が桁あふれするため、対数（log10）で計算し、10^20年以上は指数表記にする。0以下は「1秒未満」、NaN・Infinityは「推定不可」とし、境界値でも表示が破綻しない
 
 ## 4. 保存
 
-- キーは `password-generator-settings`、形式は `{ version: 1, options }`（`SCHEMA_VERSION = 1`）
+- キーは `password-generator-settings`、形式は `{ version: 2, options }`（`SCHEMA_VERSION = 2`）。version 1 は記号セットを標準として移行して読み、それ以外の未知バージョンは既定値にする
 - 生成したパスワードは保存しない
 - 読み込みは防御的に行う: 壊れたJSON・未知のバージョンは既定値、不正な値は正規化して読む
 - 保存に失敗しても（容量超過等）生成自体は続けられるよう、例外は握りつぶす

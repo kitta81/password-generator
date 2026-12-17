@@ -84,7 +84,14 @@ describe('generatePassword', () => {
 
   it('有効な文字種の文字だけを使う', () => {
     const password = generatePassword(
-      { length: 32, lowercase: true, uppercase: false, digits: true, symbols: false, symbolSet: 'standard' },
+      {
+        length: 32,
+        lowercase: true,
+        uppercase: false,
+        digits: true,
+        symbols: false,
+        symbolSet: 'standard',
+      },
       seededRandom(42),
     );
     expect(password).toMatch(/^[a-z0-9]+$/);
@@ -101,7 +108,14 @@ describe('generatePassword', () => {
 
   it('全ての文字種が無効でも小文字で生成する', () => {
     const password = generatePassword(
-      { length: 12, lowercase: false, uppercase: false, digits: false, symbols: false, symbolSet: 'standard' },
+      {
+        length: 12,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
+        symbols: false,
+        symbolSet: 'standard',
+      },
       seededRandom(7),
     );
     expect(password).toMatch(/^[a-z]{12}$/);

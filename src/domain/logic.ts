@@ -1,12 +1,20 @@
-import type { PasswordOptions } from './types';
+import type { PasswordOptions, SymbolSet } from './types';
 
-/** 文字種ごとの文字プール。記号は入力しやすい一般的なものに絞る。 */
+/** 文字種ごとの文字プール（記号は SYMBOL_SETS で別に持つ）。 */
 export const CHARSETS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
   uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   digits: '0123456789',
-  symbols: '!@#$%^&*()-_=+[]{};:,.<>?',
 } as const;
+
+/**
+ * 記号セット。standard は入力しやすい一般的な記号、minimal は
+ * 記号の種類を制限するサイトでも通りやすい少なめの記号に絞る。
+ */
+export const SYMBOL_SETS: Record<SymbolSet, string> = {
+  minimal: '!@#$%^&*-_',
+  standard: '!@#$%^&*()-_=+[]{};:,.<>?',
+};
 
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 64;
@@ -17,6 +25,7 @@ export const DEFAULT_OPTIONS: PasswordOptions = {
   uppercase: true,
   digits: true,
   symbols: true,
+  symbolSet: 'standard',
 };
 
 /** 0以上maxExclusive未満の整数を返す乱数。テストでは決定的な関数を注入する。 */
@@ -44,16 +53,17 @@ export function selectedCharsets(options: PasswordOptions): string[] {
   if (options.lowercase) charsets.push(CHARSETS.lowercase);
   if (options.uppercase) charsets.push(CHARSETS.uppercase);
   if (options.digits) charsets.push(CHARSETS.digits);
-  if (options.symbols) charsets.push(CHARSETS.symbols);
+  if (options.symbols) charsets.push(SYMBOL_SETS[options.symbolSet] ?? SYMBOL_SETS.standard);
   return charsets.length > 0 ? charsets : [CHARSETS.lowercase];
 }
 
-/** 長さを8〜64の整数に丸める。不正な値は既定値にする。 */
+/** 長さを8〜64の整数に丸め、不正な記号セットは標準にする。 */
 export function normalizeOptions(options: PasswordOptions): PasswordOptions {
   const length = Number.isFinite(options.length)
     ? Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(options.length)))
     : DEFAULT_OPTIONS.length;
-  return { ...options, length };
+  const symbolSet: SymbolSet = options.symbolSet === 'minimal' ? 'minimal' : 'standard';
+  return { ...options, length, symbolSet };
 }
 
 /**

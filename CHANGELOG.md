@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.3.0...password-generator-v0.4.0) (2026-12-17)
+
+
+### 新機能
+
+* 記号セット（少なめ／標準）を選べるようにする ([#12](https://github.com/kitta81/password-generator/issues/12)) ([7d06c4a](https://github.com/kitta81/password-generator/commit/7d06c4a93ffbf69385d2137ccf32041456ef8e14))
+
 ## [0.3.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.2.0...password-generator-v0.3.0) (2026-12-16)
 
 

@@ -27,5 +27,5 @@
 
 ## トラブルシューティング
 
-- リリースPRに CI が付いていない場合: `GITHUB_TOKEN` で作られた PR は、仕様上ワークフローが自動起動しない。リリース自動マージ側が kitta81-muse の PAT で空コミットを push して CI を起動するので、その処理が動いたかを確認する。手動で起動したい場合は、`GITHUB_TOKEN` ではない認証情報でリリースPRのブランチへ空コミットを push する（`GITHUB_TOKEN` による push では CI は起動しない）
+- リリースPRに CI が付いていない場合: `GITHUB_TOKEN` で作られた PR は、仕様上ワークフローが自動起動しない。リリース自動マージ側が kitta81-muse の PAT で空コミットを push して CI を起動するので、その処理が動いたかを確認する。手動で起動したい場合は、`GITHUB_TOKEN` ではない認証情報でリリースPRのブランチへ空コミットを push する（例: `git commit --allow-empty -m "chore: CIを起動する" && git push`。`GITHUB_TOKEN` による push では CI は起動しない）
 - release-please のワークフロー自体が失敗する場合: Actions のログでエラーを確認する。PR 作成が許可されていない旨のエラー（「GitHub Actions is not permitted to create or approve pull requests」等）なら、リポジトリ設定「Allow GitHub Actions to create and approve pull requests」が無効になっているので、有効化する

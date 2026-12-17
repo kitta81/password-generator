@@ -31,6 +31,13 @@ describe('loadSettings / saveSettings', () => {
     expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
   });
 
+  it('JSONとしてnullや数値が保存されていたら既定値を返す', () => {
+    localStorage.setItem(SETTINGS_KEY, 'null');
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+    localStorage.setItem(SETTINGS_KEY, '123');
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+  });
+
   it('未知のスキーマバージョンなら既定値を返す', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ version: 99, options }));
     expect(loadSettings()).toEqual(DEFAULT_OPTIONS);

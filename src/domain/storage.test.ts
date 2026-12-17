@@ -9,6 +9,7 @@ const options: PasswordOptions = {
   uppercase: false,
   digits: true,
   symbols: true,
+  symbolSet: 'minimal',
 };
 
 beforeEach(() => {
@@ -30,6 +31,13 @@ describe('loadSettings / saveSettings', () => {
     expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
   });
 
+  it('JSONとしてnullや数値が保存されていたら既定値を返す', () => {
+    localStorage.setItem(SETTINGS_KEY, 'null');
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+    localStorage.setItem(SETTINGS_KEY, '123');
+    expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
+  });
+
   it('未知のスキーマバージョンなら既定値を返す', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ version: 99, options }));
     expect(loadSettings()).toEqual(DEFAULT_OPTIONS);
@@ -39,8 +47,15 @@ describe('loadSettings / saveSettings', () => {
     localStorage.setItem(
       SETTINGS_KEY,
       JSON.stringify({
-        version: 1,
-        options: { length: 1000, lowercase: 'yes', uppercase: false, digits: true, symbols: false },
+        version: 2,
+        options: {
+          length: 1000,
+          lowercase: 'yes',
+          uppercase: false,
+          digits: true,
+          symbols: false,
+          symbolSet: 'unknown',
+        },
       }),
     );
     expect(loadSettings()).toEqual({
@@ -49,6 +64,25 @@ describe('loadSettings / saveSettings', () => {
       uppercase: false,
       digits: true,
       symbols: false,
+      symbolSet: 'standard',
+    });
+  });
+
+  it('version 1 の設定は記号セット標準として移行して読む', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 1,
+        options: { length: 20, lowercase: true, uppercase: false, digits: true, symbols: true },
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      length: 20,
+      lowercase: true,
+      uppercase: false,
+      digits: true,
+      symbols: true,
+      symbolSet: 'standard',
     });
   });
 
@@ -61,6 +95,7 @@ describe('loadSettings / saveSettings', () => {
       'digits',
       'length',
       'lowercase',
+      'symbolSet',
       'symbols',
       'uppercase',
     ]);

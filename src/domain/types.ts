@@ -1,3 +1,6 @@
+/** 記号セット。minimal は少なめ、standard は標準。 */
+export type SymbolSet = 'minimal' | 'standard';
+
 /** パスワード生成の設定。生成したパスワード自体は保存しない。 */
 export interface PasswordOptions {
   /** パスワードの長さ（8〜64） */
@@ -10,4 +13,6 @@ export interface PasswordOptions {
   digits: boolean;
   /** 記号を使うか */
   symbols: boolean;
+  /** 記号を使う場合の記号セット */
+  symbolSet: SymbolSet;
 }

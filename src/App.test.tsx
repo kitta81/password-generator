@@ -97,4 +97,27 @@ describe('App', () => {
     expect(displayedPassword()).toMatch(/^[a-z]{20}$/);
     expect(screen.getByLabelText('大文字 (A-Z)')).not.toBeChecked();
   });
+
+  it('記号セットを少なめにすると記号が少なめセットだけになり、設定が保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByLabelText('標準')).toBeChecked();
+    await user.click(screen.getByLabelText('少なめ'));
+    expect(screen.getByLabelText('少なめ')).toBeChecked();
+    const symbolsOnly = [...displayedPassword()].filter((ch) => !/[a-zA-Z0-9]/.test(ch));
+    expect(symbolsOnly.length).toBeGreaterThan(0);
+    expect(symbolsOnly.every((ch) => '!@#$%^&*-_'.includes(ch))).toBe(true);
+    const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
+    expect(JSON.parse(raw).version).toBe(2);
+    expect(JSON.parse(raw).options.symbolSet).toBe('minimal');
+    expect(raw).not.toContain(displayedPassword());
+  });
+
+  it('記号を無効にすると記号セットの選択も無効になる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('記号 (!@#$…)'));
+    expect(screen.getByLabelText('少なめ')).toBeDisabled();
+    expect(screen.getByLabelText('標準')).toBeDisabled();
+  });
 });

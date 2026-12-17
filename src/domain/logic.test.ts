@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHARSETS,
+  SYMBOL_SETS,
   CRACK_GUESSES_PER_SECOND,
   DEFAULT_OPTIONS,
   MAX_LENGTH,
@@ -33,6 +34,7 @@ const allOn: PasswordOptions = {
   uppercase: true,
   digits: true,
   symbols: true,
+  symbolSet: 'standard',
 };
 
 describe('selectedCharsets', () => {
@@ -51,6 +53,7 @@ describe('selectedCharsets', () => {
         uppercase: false,
         digits: false,
         symbols: false,
+        symbolSet: 'standard',
       }),
     ).toEqual([CHARSETS.lowercase]);
   });
@@ -81,7 +84,7 @@ describe('generatePassword', () => {
 
   it('有効な文字種の文字だけを使う', () => {
     const password = generatePassword(
-      { length: 32, lowercase: true, uppercase: false, digits: true, symbols: false },
+      { length: 32, lowercase: true, uppercase: false, digits: true, symbols: false, symbolSet: 'standard' },
       seededRandom(42),
     );
     expect(password).toMatch(/^[a-z0-9]+$/);
@@ -93,12 +96,12 @@ describe('generatePassword', () => {
     expect(password).toMatch(/[a-z]/);
     expect(password).toMatch(/[A-Z]/);
     expect(password).toMatch(/[0-9]/);
-    expect([...password].some((ch) => CHARSETS.symbols.includes(ch))).toBe(true);
+    expect([...password].some((ch) => SYMBOL_SETS.standard.includes(ch))).toBe(true);
   });
 
   it('全ての文字種が無効でも小文字で生成する', () => {
     const password = generatePassword(
-      { length: 12, lowercase: false, uppercase: false, digits: false, symbols: false },
+      { length: 12, lowercase: false, uppercase: false, digits: false, symbols: false, symbolSet: 'standard' },
       seededRandom(7),
     );
     expect(password).toMatch(/^[a-z]{12}$/);
@@ -132,7 +135,7 @@ describe('estimateEntropyBits', () => {
       CHARSETS.lowercase.length +
       CHARSETS.uppercase.length +
       CHARSETS.digits.length +
-      CHARSETS.symbols.length;
+      SYMBOL_SETS.standard.length;
     expect(estimateEntropyBits(allOn)).toBeCloseTo(16 * Math.log2(poolSize));
   });
 
@@ -196,5 +199,43 @@ describe('estimateCrackTimeLabel', () => {
     expect(estimateCrackTimeLabel(-10)).toBe('1秒未満');
     expect(estimateCrackTimeLabel(Number.NaN)).toBe('推定不可');
     expect(estimateCrackTimeLabel(Number.POSITIVE_INFINITY)).toBe('推定不可');
+  });
+});
+
+describe('記号セット', () => {
+  it('少なめは10文字、標準は従来の記号プールである', () => {
+    expect(SYMBOL_SETS.minimal).toBe('!@#$%^&*-_');
+    expect(SYMBOL_SETS.standard).toBe('!@#$%^&*()-_=+[]{};:,.<>?');
+  });
+
+  it('少なめを選ぶと記号プールが少なめセットになる', () => {
+    expect(selectedCharsets({ ...allOn, symbolSet: 'minimal' })).toContain(SYMBOL_SETS.minimal);
+    expect(selectedCharsets(allOn)).toContain(SYMBOL_SETS.standard);
+  });
+
+  it('記号のみ・少なめでは少なめセットの文字だけを使う', () => {
+    const password = generatePassword(
+      {
+        length: 32,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
+        symbols: true,
+        symbolSet: 'minimal',
+      },
+      seededRandom(42),
+    );
+    expect([...password].every((ch) => SYMBOL_SETS.minimal.includes(ch))).toBe(true);
+  });
+
+  it('少なめは標準よりエントロピー概算が小さい', () => {
+    expect(estimateEntropyBits({ ...allOn, symbolSet: 'minimal' })).toBeLessThan(
+      estimateEntropyBits(allOn),
+    );
+  });
+
+  it('不正な記号セットは標準に正規化する', () => {
+    const invalid = { ...allOn, symbolSet: 'unknown' } as unknown as PasswordOptions;
+    expect(normalizeOptions(invalid).symbolSet).toBe('standard');
   });
 });

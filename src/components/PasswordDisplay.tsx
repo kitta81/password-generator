@@ -51,7 +51,7 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
           {copied ? 'コピーしました' : 'コピー'}
         </Button>
       </Group>
-      <Text size="sm" c="dimmed" aria-label="文字種の内訳">
+      <Text size="sm" c="dimmed">
         文字種の内訳: 大文字 {counts.uppercase}文字 / 小文字 {counts.lowercase}文字 / 数字{' '}
         {counts.digits}文字 / 記号 {counts.symbols}文字
       </Text>

@@ -27,7 +27,7 @@ describe('App', () => {
   it('生成結果の文字種内訳を表示し、合計が長さと一致する', () => {
     render(<App />);
     const password = displayedPassword();
-    const breakdown = screen.getByLabelText('文字種の内訳').textContent ?? '';
+    const breakdown = screen.getByText(/文字種の内訳:/).textContent ?? '';
     const match = breakdown.match(
       /大文字 (\d+)文字 \/ 小文字 (\d+)文字 \/ 数字 (\d+)文字 \/ 記号 (\d+)文字/,
     );
@@ -46,8 +46,8 @@ describe('App', () => {
     await user.click(screen.getByLabelText('大文字 (A-Z)'));
     await user.click(screen.getByLabelText('数字 (0-9)'));
     await user.click(screen.getByLabelText('記号 (!@#$…)'));
-    expect(screen.getByLabelText('文字種の内訳')).toHaveTextContent(
-      '大文字 0文字 / 小文字 16文字 / 数字 0文字 / 記号 0文字',
+    expect(screen.getByText(/文字種の内訳:/)).toHaveTextContent(
+      '文字種の内訳: 大文字 0文字 / 小文字 16文字 / 数字 0文字 / 記号 0文字',
     );
   });
 

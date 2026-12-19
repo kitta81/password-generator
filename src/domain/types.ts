@@ -1,3 +1,15 @@
+/** 生成結果の文字種ごとの個数。パスワード自体は保存しない。 */
+export interface CharsetCounts {
+  /** 大文字（A-Z）の個数 */
+  uppercase: number;
+  /** 小文字（a-z）の個数 */
+  lowercase: number;
+  /** 数字（0-9）の個数 */
+  digits: number;
+  /** 記号の個数 */
+  symbols: number;
+}
+
 /** 記号セット。minimal は少なめ、standard は標準。 */
 export type SymbolSet = 'minimal' | 'standard';
 

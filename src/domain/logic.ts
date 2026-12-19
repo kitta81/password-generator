@@ -1,4 +1,4 @@
-import type { PasswordOptions, SymbolSet } from './types';
+import type { CharsetCounts, PasswordOptions, SymbolSet } from './types';
 
 /** 文字種ごとの文字プール（記号は SYMBOL_SETS で別に持つ）。 */
 export const CHARSETS = {
@@ -89,6 +89,22 @@ export function generatePassword(
     [chars[i], chars[j]] = [chars[j], chars[i]];
   }
   return chars.join('');
+}
+
+/**
+ * 生成結果の文字種ごとの個数を数える。英数字以外は記号として数える
+ * （生成される文字は各文字種のプール内だけなので、これで全てを数え切れる）。
+ * 個数を表示するためだけに使い、パスワード自体は保存・送信しない。
+ */
+export function countCharsets(password: string): CharsetCounts {
+  const counts: CharsetCounts = { uppercase: 0, lowercase: 0, digits: 0, symbols: 0 };
+  for (const ch of password) {
+    if (CHARSETS.uppercase.includes(ch)) counts.uppercase += 1;
+    else if (CHARSETS.lowercase.includes(ch)) counts.lowercase += 1;
+    else if (CHARSETS.digits.includes(ch)) counts.digits += 1;
+    else counts.symbols += 1;
+  }
+  return counts;
 }
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */

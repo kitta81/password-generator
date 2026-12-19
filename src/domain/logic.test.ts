@@ -6,6 +6,7 @@ import {
   DEFAULT_OPTIONS,
   MAX_LENGTH,
   MIN_LENGTH,
+  countCharsets,
   estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
@@ -251,5 +252,45 @@ describe('記号セット', () => {
   it('不正な記号セットは標準に正規化する', () => {
     const invalid = { ...allOn, symbolSet: 'unknown' } as unknown as PasswordOptions;
     expect(normalizeOptions(invalid).symbolSet).toBe('standard');
+  });
+});
+
+describe('countCharsets', () => {
+  it('大文字・小文字・数字・記号の個数を数える', () => {
+    expect(countCharsets('Abc123!@')).toEqual({
+      uppercase: 1,
+      lowercase: 2,
+      digits: 3,
+      symbols: 2,
+    });
+  });
+
+  it('含まれない文字種は0になる', () => {
+    expect(countCharsets('abcdefgh')).toEqual({
+      uppercase: 0,
+      lowercase: 8,
+      digits: 0,
+      symbols: 0,
+    });
+    expect(countCharsets('')).toEqual({ uppercase: 0, lowercase: 0, digits: 0, symbols: 0 });
+  });
+
+  it('記号セットの全文字を記号として数え、合計が長さと一致する', () => {
+    const password = SYMBOL_SETS.standard + SYMBOL_SETS.minimal;
+    const counts = countCharsets(password);
+    expect(counts.symbols).toBe(password.length);
+    expect(counts.uppercase + counts.lowercase + counts.digits + counts.symbols).toBe(
+      password.length,
+    );
+  });
+
+  it('生成結果の内訳の合計は長さと一致し、有効な各文字種は1文字以上ある', () => {
+    const password = generatePassword({ ...allOn, length: 32 }, seededRandom(7));
+    const counts = countCharsets(password);
+    expect(counts.uppercase + counts.lowercase + counts.digits + counts.symbols).toBe(32);
+    expect(counts.uppercase).toBeGreaterThanOrEqual(1);
+    expect(counts.lowercase).toBeGreaterThanOrEqual(1);
+    expect(counts.digits).toBeGreaterThanOrEqual(1);
+    expect(counts.symbols).toBeGreaterThanOrEqual(1);
   });
 });

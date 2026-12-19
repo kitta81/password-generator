@@ -24,6 +24,33 @@ describe('App', () => {
     expect(screen.getByText(/強度の目安:/)).toBeInTheDocument();
   });
 
+  it('生成結果の文字種内訳を表示し、合計が長さと一致する', () => {
+    render(<App />);
+    const password = displayedPassword();
+    const breakdown = screen.getByText(/文字種の内訳:/).textContent ?? '';
+    const match = breakdown.match(
+      /大文字 (\d+)文字 \/ 小文字 (\d+)文字 \/ 数字 (\d+)文字 \/ 記号 (\d+)文字/,
+    );
+    expect(match).not.toBeNull();
+    const [, upper, lower, digits, symbols] = (match ?? []).map(Number);
+    expect(upper).toBe([...password].filter((ch) => /[A-Z]/.test(ch)).length);
+    expect(lower).toBe([...password].filter((ch) => /[a-z]/.test(ch)).length);
+    expect(digits).toBe([...password].filter((ch) => /[0-9]/.test(ch)).length);
+    expect(symbols).toBe([...password].filter((ch) => !/[A-Za-z0-9]/.test(ch)).length);
+    expect(upper + lower + digits + symbols).toBe(password.length);
+  });
+
+  it('無効な文字種は内訳で0文字と表示される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('大文字 (A-Z)'));
+    await user.click(screen.getByLabelText('数字 (0-9)'));
+    await user.click(screen.getByLabelText('記号 (!@#$…)'));
+    expect(screen.getByText(/文字種の内訳:/)).toHaveTextContent(
+      '文字種の内訳: 大文字 0文字 / 小文字 16文字 / 数字 0文字 / 記号 0文字',
+    );
+  });
+
   it('推定解読時間と推定前提を表示する', () => {
     render(<App />);
     expect(screen.getByText(/推定解読時間:/)).toBeInTheDocument();

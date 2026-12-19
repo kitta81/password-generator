@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.4.0...password-generator-v0.5.0) (2026-12-19)
+
+
+### 新機能
+
+* 生成結果の文字種内訳（大文字/小文字/数字/記号の個数）を表示する ([#18](https://github.com/kitta81/password-generator/issues/18)) ([38717d4](https://github.com/kitta81/password-generator/commit/38717d4d2439ec1efbc549020a8df723d6a51cc5))
+
 ## [0.4.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.3.0...password-generator-v0.4.0) (2026-12-17)
 
 

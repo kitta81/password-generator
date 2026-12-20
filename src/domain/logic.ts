@@ -55,8 +55,10 @@ export function secureRandomInt(maxExclusive: number): number {
 }
 
 /** 紛らわしい文字をプールから除く。 */
+const AMBIGUOUS_PATTERN = new RegExp(`[${AMBIGUOUS_CHARS}]`, 'g');
+
 function excludeAmbiguousChars(charset: string): string {
-  return [...charset].filter((ch) => !AMBIGUOUS_CHARS.includes(ch)).join('');
+  return charset.replace(AMBIGUOUS_PATTERN, '');
 }
 
 /**

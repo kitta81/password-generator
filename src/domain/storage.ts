@@ -38,11 +38,8 @@ export function loadSettings(): PasswordOptions {
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
     // version 1（記号セット導入前）・2（除外オプション導入前）も移行して読む。
     // それ以外の未知バージョンは既定値
-    if (
-      !parsed ||
-      typeof parsed !== 'object' ||
-      (parsed.version !== SCHEMA_VERSION && parsed.version !== 1 && parsed.version !== 2)
-    ) {
+    const supportedVersions: (number | undefined)[] = [1, 2, SCHEMA_VERSION];
+    if (!parsed || typeof parsed !== 'object' || !supportedVersions.includes(parsed.version)) {
       return { ...DEFAULT_OPTIONS };
     }
     return parseOptions(parsed.options);

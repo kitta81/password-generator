@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.5.0...password-generator-v0.6.0) (2026-12-20)
+
+
+### 新機能
+
+* 紛らわしい文字（0/O/1/l/I）を除外するオプションを追加する ([#21](https://github.com/kitta81/password-generator/issues/21)) ([d16bd1a](https://github.com/kitta81/password-generator/commit/d16bd1aad67e4045a3b876bcadc3755adca2ccc1))
+
 ## [0.5.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.4.0...password-generator-v0.5.0) (2026-12-19)
 
 

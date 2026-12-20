@@ -135,9 +135,19 @@ describe('App', () => {
     expect(symbolsOnly.length).toBeGreaterThan(0);
     expect(symbolsOnly.every((ch) => '!@#$%^&*-_'.includes(ch))).toBe(true);
     const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
-    expect(JSON.parse(raw).version).toBe(2);
+    expect(JSON.parse(raw).version).toBe(3);
     expect(JSON.parse(raw).options.symbolSet).toBe('minimal');
     expect(raw).not.toContain(displayedPassword());
+  });
+
+  it('紛らわしい文字を除外すると生成結果に 0 O 1 l I が含まれず、設定が保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByLabelText('紛らわしい文字を除外する (0 O 1 l I)'));
+    expect(screen.getByLabelText('紛らわしい文字を除外する (0 O 1 l I)')).toBeChecked();
+    expect(displayedPassword()).not.toMatch(/[0O1lI]/);
+    const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
+    expect(JSON.parse(raw).options.excludeAmbiguous).toBe(true);
   });
 
   it('記号を無効にすると記号セットの選択も無効になる', async () => {

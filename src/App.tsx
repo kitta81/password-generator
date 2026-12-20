@@ -120,6 +120,13 @@ export default function App() {
             <Text size="sm" c="dimmed">
               少なめは !@#$%^&amp;*-_ の10文字、標準は括弧などを含む26文字です。
             </Text>
+            <Checkbox
+              label="紛らわしい文字を除外する (0 O 1 l I)"
+              checked={options.excludeAmbiguous}
+              onChange={(event) =>
+                applyOptions({ ...options, excludeAmbiguous: event.currentTarget.checked })
+              }
+            />
           </Stack>
         </Stack>
       </Container>

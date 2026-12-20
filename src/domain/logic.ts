@@ -16,6 +16,12 @@ export const SYMBOL_SETS: Record<SymbolSet, string> = {
   standard: '!@#$%^&*()-_=+[]{};:,.<>?',
 };
 
+/**
+ * 見間違えやすい紛らわしい文字。除外オプションONのとき全プールから除く。
+ * 記号セットには含まれないため、実質は英数字への適用になる。
+ */
+export const AMBIGUOUS_CHARS = '0O1lI';
+
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 64;
 
@@ -26,6 +32,7 @@ export const DEFAULT_OPTIONS: PasswordOptions = {
   digits: true,
   symbols: true,
   symbolSet: 'standard',
+  excludeAmbiguous: false,
 };
 
 /** 0以上maxExclusive未満の整数を返す乱数。テストでは決定的な関数を注入する。 */
@@ -47,14 +54,26 @@ export function secureRandomInt(maxExclusive: number): number {
   return value % maxExclusive;
 }
 
-/** 有効な文字種のプール一覧。全て無効なら小文字にフォールバックする。 */
+/** 紛らわしい文字をプールから除く。 */
+const AMBIGUOUS_PATTERN = new RegExp(`[${AMBIGUOUS_CHARS}]`, 'g');
+
+function excludeAmbiguousChars(charset: string): string {
+  return charset.replace(AMBIGUOUS_PATTERN, '');
+}
+
+/**
+ * 有効な文字種のプール一覧。全て無効なら小文字にフォールバックする。
+ * 除外オプションONのときは各プールから紛らわしい文字を除く
+ * （どのプールも空にはならない）。
+ */
 export function selectedCharsets(options: PasswordOptions): string[] {
   const charsets: string[] = [];
   if (options.lowercase) charsets.push(CHARSETS.lowercase);
   if (options.uppercase) charsets.push(CHARSETS.uppercase);
   if (options.digits) charsets.push(CHARSETS.digits);
   if (options.symbols) charsets.push(SYMBOL_SETS[options.symbolSet] ?? SYMBOL_SETS.standard);
-  return charsets.length > 0 ? charsets : [CHARSETS.lowercase];
+  const selected = charsets.length > 0 ? charsets : [CHARSETS.lowercase];
+  return options.excludeAmbiguous ? selected.map(excludeAmbiguousChars) : selected;
 }
 
 /** 長さを8〜64の整数に丸め、不正な記号セットは標準にする。 */

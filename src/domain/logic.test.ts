@@ -36,6 +36,7 @@ const allOn: PasswordOptions = {
   digits: true,
   symbols: true,
   symbolSet: 'standard',
+  excludeAmbiguous: false,
 };
 
 describe('selectedCharsets', () => {
@@ -55,6 +56,7 @@ describe('selectedCharsets', () => {
         digits: false,
         symbols: false,
         symbolSet: 'standard',
+        excludeAmbiguous: false,
       }),
     ).toEqual([CHARSETS.lowercase]);
   });
@@ -92,6 +94,7 @@ describe('generatePassword', () => {
         digits: true,
         symbols: false,
         symbolSet: 'standard',
+        excludeAmbiguous: false,
       },
       seededRandom(42),
     );
@@ -116,6 +119,7 @@ describe('generatePassword', () => {
         digits: false,
         symbols: false,
         symbolSet: 'standard',
+        excludeAmbiguous: false,
       },
       seededRandom(7),
     );
@@ -237,6 +241,7 @@ describe('記号セット', () => {
         digits: false,
         symbols: true,
         symbolSet: 'minimal',
+        excludeAmbiguous: false,
       },
       seededRandom(42),
     );
@@ -292,5 +297,44 @@ describe('countCharsets', () => {
     expect(counts.lowercase).toBeGreaterThanOrEqual(1);
     expect(counts.digits).toBeGreaterThanOrEqual(1);
     expect(counts.symbols).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('紛らわしい文字の除外', () => {
+  it('除外ONでは各プールから 0 O 1 l I が除かれる', () => {
+    const charsets = selectedCharsets({ ...allOn, excludeAmbiguous: true });
+    for (const charset of charsets) {
+      for (const ch of '0O1lI') expect(charset).not.toContain(ch);
+    }
+    expect(charsets).toContain('abcdefghijkmnopqrstuvwxyz');
+    expect(charsets).toContain('ABCDEFGHJKLMNPQRSTUVWXYZ');
+    expect(charsets).toContain('23456789');
+  });
+
+  it('除外ONでも生成結果に紛らわしい文字が含まれず、各文字種の保証は維持される', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const password = generatePassword(
+        { ...allOn, length: 64, excludeAmbiguous: true },
+        seededRandom(seed),
+      );
+      expect(password).not.toMatch(/[0O1lI]/);
+      expect(password).toMatch(/[a-z]/);
+      expect(password).toMatch(/[A-Z]/);
+      expect(password).toMatch(/[2-9]/);
+    }
+  });
+
+  it('除外ONではエントロピー概算が除外後のプールで計算される', () => {
+    expect(estimateEntropyBits({ ...allOn, excludeAmbiguous: true })).toBeLessThan(
+      estimateEntropyBits(allOn),
+    );
+  });
+
+  it('全文字種無効＋除外ONでも小文字（lを除く）で生成する', () => {
+    const password = generatePassword(
+      { ...allOn, lowercase: false, uppercase: false, digits: false, symbols: false, excludeAmbiguous: true },
+      seededRandom(3),
+    );
+    expect(password).toMatch(/^[a-km-z]{16}$/);
   });
 });

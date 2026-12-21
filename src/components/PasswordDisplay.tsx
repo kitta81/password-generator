@@ -1,6 +1,11 @@
 import { Button, Group, Paper, Progress, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
-import { countCharsets, estimateCrackTimeLabel, strengthLabel } from '../domain/logic';
+import {
+  countCharsets,
+  estimateCrackTimeLabel,
+  groupPassword,
+  strengthLabel,
+} from '../domain/logic';
 
 interface PasswordDisplayProps {
   password: string;
@@ -40,7 +45,7 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
           style={{ wordBreak: 'break-all' }}
           aria-label="生成されたパスワード"
         >
-          {password}
+          {groupPassword(password)}
         </Text>
       </Paper>
       <Group justify="space-between" align="center">

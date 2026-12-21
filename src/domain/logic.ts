@@ -111,6 +111,19 @@ export function generatePassword(
 }
 
 /**
+ * 表示用にパスワードを4文字ごとに半角スペースで区切る。
+ * 末尾の余りはそのままにし、末尾へ区切りは付けない。
+ * コピー・内訳計算には区切りなしの元のパスワードを使う。
+ */
+export function groupPassword(password: string): string {
+  const groups: string[] = [];
+  for (let i = 0; i < password.length; i += 4) {
+    groups.push(password.slice(i, i + 4));
+  }
+  return groups.join(' ');
+}
+
+/**
  * 生成結果の文字種ごとの個数を数える。英数字以外は記号として数える
  * （生成される文字は各文字種のプール内だけなので、これで全てを数え切れる）。
  * 個数を表示するためだけに使い、パスワード自体は保存・送信しない。

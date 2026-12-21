@@ -5,7 +5,8 @@ import App from './App';
 import { SETTINGS_KEY } from './domain/storage';
 
 function displayedPassword(): string {
-  return screen.getByLabelText('生成されたパスワード').textContent ?? '';
+  // 表示は4文字区切り（半角スペース入り）。元のパスワードは区切りを除いたもの
+  return (screen.getByLabelText('生成されたパスワード').textContent ?? '').replaceAll(' ', '');
 }
 
 describe('App', () => {
@@ -17,6 +18,10 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'パスワード生成器' })).toBeInTheDocument();
     expect(displayedPassword()).toHaveLength(16);
+    // 4文字ごとに区切って表示される（16文字 = 4文字×4グループ）
+    expect(screen.getByLabelText('生成されたパスワード').textContent).toMatch(
+      /^\S{4} \S{4} \S{4} \S{4}$/,
+    );
   });
 
   it('強度の目安を表示する', () => {

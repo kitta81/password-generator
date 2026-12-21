@@ -10,6 +10,7 @@ import {
   estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
+  groupPassword,
   normalizeOptions,
   secureRandomInt,
   selectedCharsets,
@@ -257,6 +258,23 @@ describe('記号セット', () => {
   it('不正な記号セットは標準に正規化する', () => {
     const invalid = { ...allOn, symbolSet: 'unknown' } as unknown as PasswordOptions;
     expect(normalizeOptions(invalid).symbolSet).toBe('standard');
+  });
+});
+
+describe('groupPassword', () => {
+  it('4文字ごとに半角スペースで区切る', () => {
+    expect(groupPassword('abcdefghijklmnop')).toBe('abcd efgh ijkl mnop');
+  });
+
+  it('4で割り切れない長さでは末尾に区切りを付けない', () => {
+    expect(groupPassword('abcdefghi')).toBe('abcd efgh i');
+    expect(groupPassword('abcd')).toBe('abcd');
+    expect(groupPassword('')).toBe('');
+  });
+
+  it('区切りを除くと元のパスワードに戻る', () => {
+    const password = 'Ab3!xY9zqwerty12';
+    expect(groupPassword(password).replaceAll(' ', '')).toBe(password);
   });
 });
 

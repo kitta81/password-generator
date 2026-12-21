@@ -12,7 +12,7 @@
 | ファイル                             | 主な公開物                                                                                                                                                                                                           | 役割                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `src/domain/types.ts`                | `PasswordOptions` / `CharsetCounts`                                                                                                                                                                                  | 設定と文字種内訳の形の定義                                         |
-| `src/domain/logic.ts`                | `generatePassword` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `countCharsets` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` / `SYMBOL_SETS` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
+| `src/domain/logic.ts`                | `generatePassword` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `groupPassword` / `countCharsets` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` / `SYMBOL_SETS` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
 | `src/domain/storage.ts`              | `loadSettings` / `saveSettings`                                                                                                                                                                                      | localStorage への設定の保存・読み込みと、壊れたデータの防御        |
 | `src/components/PasswordDisplay.tsx` | `PasswordDisplay`                                                                                                                                                                                                    | 生成結果の表示、コピー、文字種内訳と強度の目安表示                 |
 | `src/App.tsx`                        | `App` コンポーネント                                                                                                                                                                                                 | 組み立て専用。設定と生成結果の状態、設定変更時の再生成、保存の同期 |
@@ -31,6 +31,7 @@
 - 乱数は `secureRandomInt`（`crypto.getRandomValues` + 棄却サンプリングで剰余の偏りを除去）を既定とし、`generatePassword` には引数で注入できる形にしてテスト可能にする。`Math.random` は使わない
 - 長さは `normalizeOptions` で8〜64の整数に丸める。記号セットは `SYMBOL_SETS`（少なめ `!@#$%^&*-_`／標準26文字）から `symbolSet` で選び、不正な値は標準に正規化する。エントロピー概算も選択中の記号セットのプールサイズで計算する
 - 紛らわしい文字の除外は `selectedCharsets` で各プールから `AMBIGUOUS_CHARS`（`0O1lI`）を除く形で行い、生成・最低1文字保証・エントロピー概算は全て除外後のプールを共有する。どのプールも空にはならない
+- 表示は `groupPassword`（純粋関数）で4文字ごとに半角スペースで区切る。コピーと文字種内訳は区切りなしの元のパスワードを使う
 - 文字種内訳は `countCharsets`（純粋関数）で生成結果からその場で数える。英数字以外は記号として数える（生成文字は各プール内だけなので数え切れる）。個数も含め保存・送信はしない
 - 強度の概算はエントロピー（長さ × log2(文字プールサイズ)）で、40/60/80ビットを境に弱い／普通／強い／非常に強いと表示する
 - 推定解読時間は、平均で探索空間の半分（2^(ビット数-1)通り）を毎秒100億回（`CRACK_GUESSES_PER_SECOND`）試す前提で計算する。最大設定では約412ビットとなり秒数が桁あふれするため、対数（log10）で計算し、10^20年以上は指数表記にする。0以下は「1秒未満」、NaN・Infinityは「推定不可」とし、境界値でも表示が破綻しない
@@ -44,6 +45,6 @@
 
 ## 5. テスト
 
-- ロジック（生成の保証・文字種・長さの丸め・文字種内訳の数え方・強度概算・推定解読時間の単位と境界値）と保存（往復・壊れたデータ・パスワードを保存しないこと）は単体テストで検証する。乱数は決定的な関数を注入する
+- ロジック（生成の保証・文字種・長さの丸め・4文字区切り表示・文字種内訳の数え方・強度概算・推定解読時間の単位と境界値）と保存（往復・壊れたデータ・パスワードを保存しないこと）は単体テストで検証する。乱数は決定的な関数を注入する
 - 画面は React Testing Library で、長さ変更・文字種の切替・最後の文字種を外せないこと・文字種内訳表示・コピー・設定の保存と復元を検証する
 - E2E（Playwright）はタイトル表示と、設定変更・再読み込み後の設定復元を確認する

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.6.0...password-generator-v0.7.0) (2026-12-21)
+
+
+### 新機能
+
+* パスワードを4文字ごとに区切って表示する ([#25](https://github.com/kitta81/password-generator/issues/25)) ([e6a2b3f](https://github.com/kitta81/password-generator/commit/e6a2b3f51488f762a16387e8a31c1177cac5e8b4))
+
 ## [0.6.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.5.0...password-generator-v0.6.0) (2026-12-20)
 
 

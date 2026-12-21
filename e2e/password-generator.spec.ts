@@ -14,10 +14,10 @@ test('文字種を変えると再生成され、設定は再読み込みして�
   await page.getByLabel('数字 (0-9)').uncheck();
   await page.getByLabel('記号 (!@#$…)').uncheck();
   const password = await page.getByLabel('生成されたパスワード').textContent();
-  expect(password).toMatch(/^[a-z ]+$/);
+  expect(password).toMatch(/^[a-z]{4} [a-z]{4} [a-z]{4} [a-z]{4}$/);
   // 設定は保存されるが、パスワード自体は保存されない
   await page.reload();
   await expect(page.getByLabel('大文字 (A-Z)')).not.toBeChecked();
   const restored = await page.getByLabel('生成されたパスワード').textContent();
-  expect(restored).toMatch(/^[a-z ]+$/);
+  expect(restored).toMatch(/^[a-z]{4} [a-z]{4} [a-z]{4} [a-z]{4}$/);
 });

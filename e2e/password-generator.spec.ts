@@ -4,7 +4,8 @@ test('タイトルと生成されたパスワードが表示される', async ({
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'パスワード生成器' })).toBeVisible();
   const password = await page.getByLabel('生成されたパスワード').textContent();
-  expect(password).toHaveLength(16);
+  // 表示は4文字区切り（16文字 + 区切り3つ）
+  expect(password).toMatch(/^\S{4} \S{4} \S{4} \S{4}$/);
 });
 
 test('文字種を変えると再生成され、設定は再読み込みしても残る', async ({ page }) => {
@@ -13,10 +14,10 @@ test('文字種を変えると再生成され、設定は再読み込みして�
   await page.getByLabel('数字 (0-9)').uncheck();
   await page.getByLabel('記号 (!@#$…)').uncheck();
   const password = await page.getByLabel('生成されたパスワード').textContent();
-  expect(password).toMatch(/^[a-z]+$/);
+  expect(password).toMatch(/^[a-z ]+$/);
   // 設定は保存されるが、パスワード自体は保存されない
   await page.reload();
   await expect(page.getByLabel('大文字 (A-Z)')).not.toBeChecked();
   const restored = await page.getByLabel('生成されたパスワード').textContent();
-  expect(restored).toMatch(/^[a-z]+$/);
+  expect(restored).toMatch(/^[a-z ]+$/);
 });

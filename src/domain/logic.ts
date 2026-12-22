@@ -25,6 +25,9 @@ export const AMBIGUOUS_CHARS = '0O1lI';
 export const MIN_LENGTH = 8;
 export const MAX_LENGTH = 64;
 
+/** 長さプリセット（ワンタップで切り替える候補）。 */
+export const LENGTH_PRESETS = [12, 16, 24] as const;
+
 export const DEFAULT_OPTIONS: PasswordOptions = {
   length: 16,
   lowercase: true,

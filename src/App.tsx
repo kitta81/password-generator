@@ -13,7 +13,13 @@ import {
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { PasswordDisplay } from './components/PasswordDisplay';
-import { MAX_LENGTH, MIN_LENGTH, estimateEntropyBits, generatePassword } from './domain/logic';
+import {
+  LENGTH_PRESETS,
+  MAX_LENGTH,
+  MIN_LENGTH,
+  estimateEntropyBits,
+  generatePassword,
+} from './domain/logic';
 import { loadSettings, saveSettings } from './domain/storage';
 import type { PasswordOptions, SymbolSet } from './domain/types';
 
@@ -85,6 +91,19 @@ export default function App() {
                 onChange={handleLengthChange}
                 w={90}
               />
+            </Group>
+            <Group gap="xs" role="group" aria-label="長さプリセット">
+              {LENGTH_PRESETS.map((preset) => (
+                <Button
+                  key={preset}
+                  size="xs"
+                  variant={options.length === preset ? 'filled' : 'default'}
+                  aria-pressed={options.length === preset}
+                  onClick={() => handleLengthChange(preset)}
+                >
+                  {preset}文字
+                </Button>
+              ))}
             </Group>
             <Slider
               aria-label="長さスライダー"

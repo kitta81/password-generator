@@ -69,6 +69,24 @@ describe('App', () => {
     expect(displayedPassword()).toHaveLength(24);
   });
 
+  it('長さプリセット（12/16/24文字）で切り替えられる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    // 既定16文字のプリセットが選択状態
+    expect(screen.getByRole('button', { name: '16文字' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '12文字' }));
+    expect(displayedPassword()).toHaveLength(12);
+    expect(screen.getByRole('button', { name: '12文字' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '16文字' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: '24文字' }));
+    expect(displayedPassword()).toHaveLength(24);
+    // プリセット外の長さではどれも選択状態にならない
+    fireEvent.change(screen.getByLabelText('パスワードの長さ'), { target: { value: '20' } });
+    for (const name of ['12文字', '16文字', '24文字']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+
   it('文字種を小文字だけにすると小文字だけのパスワードになる', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.7.0...password-generator-v0.8.0) (2026-12-22)
+
+
+### 新機能
+
+* 長さプリセット（12/16/24文字）を追加する ([#28](https://github.com/kitta81/password-generator/issues/28)) ([2bc6b19](https://github.com/kitta81/password-generator/commit/2bc6b191ec1dd6b7a0e6f4003778280abf1cd43e))
+
 ## [0.7.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.6.0...password-generator-v0.7.0) (2026-12-21)
 
 

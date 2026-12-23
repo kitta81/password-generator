@@ -44,7 +44,9 @@ export default function App() {
   // キー長押しの繰り返しでは誤発火しないよう対象外にする。
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
       if (event.key.toLowerCase() !== 'r') return;
       const target = event.target;
       // チェックボックス等の文字入力でない input ではショートカットを有効にする

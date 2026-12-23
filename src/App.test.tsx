@@ -114,7 +114,8 @@ describe('App', () => {
     expect(displayedPassword()).toHaveLength(16);
   });
 
-  it('Rキーでパスワードを再生成する', () => {
+  it('Rキーでパスワードを再生成する', async () => {
+    const user = userEvent.setup();
     render(<App />);
     expect(screen.getByText('キーボードのRキーでも再生成できます')).toBeInTheDocument();
     const before = displayedPassword();
@@ -122,7 +123,7 @@ describe('App', () => {
     // 万一に備えて数回試し、変わることを確認する
     let changed = false;
     for (let i = 0; i < 5 && !changed; i++) {
-      fireEvent.keyDown(window, { key: 'r' });
+      await user.keyboard('r');
       changed = displayedPassword() !== before;
     }
     expect(changed).toBe(true);
@@ -136,7 +137,7 @@ describe('App', () => {
     const before = displayedPassword();
     let changed = false;
     for (let i = 0; i < 5 && !changed; i++) {
-      fireEvent.keyDown(window, { key: 'R' });
+      await user.keyboard('R');
       changed = displayedPassword() !== before;
     }
     expect(changed).toBe(true);
@@ -153,6 +154,7 @@ describe('App', () => {
     fireEvent.keyDown(window, { key: 'r', metaKey: true });
     fireEvent.keyDown(window, { key: 'r', altKey: true });
     fireEvent.keyDown(window, { key: 'r', repeat: true });
+    fireEvent.keyDown(window, { key: 'r', isComposing: true });
     fireEvent.keyDown(window, { key: 'x' });
     expect(displayedPassword()).toBe(before);
   });

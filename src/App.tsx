@@ -40,6 +40,31 @@ export default function App() {
     saveSettings(options);
   }, [options]);
 
+  // Rキーで再生成するショートカット。入力欄フォーカス中・修飾キー併用時・
+  // キー長押しの繰り返しでは誤発火しないよう対象外にする。
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.toLowerCase() !== 'r') return;
+      const target = event.target;
+      // チェックボックス等の文字入力でない input ではショートカットを有効にする
+      const isTextInput =
+        target instanceof HTMLInputElement &&
+        !['checkbox', 'radio', 'button', 'submit', 'reset', 'range'].includes(target.type);
+      if (
+        isTextInput ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      setPassword(generatePassword(options));
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [options]);
+
   const applyOptions = (next: PasswordOptions) => {
     setOptions(next);
     setPassword(generatePassword(next));
@@ -78,6 +103,9 @@ export default function App() {
           <Button size="lg" onClick={() => setPassword(generatePassword(options))}>
             再生成する
           </Button>
+          <Text size="sm" c="dimmed">
+            キーボードのRキーでも再生成できます
+          </Text>
 
           <Stack gap="xs">
             <Group justify="space-between" align="center">

@@ -114,6 +114,51 @@ describe('App', () => {
     expect(displayedPassword()).toHaveLength(16);
   });
 
+  it('Rキーでパスワードを再生成する', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByText('キーボードのRキーでも再生成できます')).toBeInTheDocument();
+    const before = displayedPassword();
+    // 再生成で同じパスワードになる確率は無視できるほど小さいが、
+    // 万一に備えて数回試し、変わることを確認する
+    let changed = false;
+    for (let i = 0; i < 5 && !changed; i++) {
+      await user.keyboard('r');
+      changed = displayedPassword() !== before;
+    }
+    expect(changed).toBe(true);
+    expect(displayedPassword()).toHaveLength(16);
+  });
+
+  it('大文字のRキーでも再生成し、現在の設定を保つ', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '12文字' }));
+    const before = displayedPassword();
+    let changed = false;
+    for (let i = 0; i < 5 && !changed; i++) {
+      await user.keyboard('R');
+      changed = displayedPassword() !== before;
+    }
+    expect(changed).toBe(true);
+    expect(displayedPassword()).toHaveLength(12);
+  });
+
+  it('入力欄フォーカス中・修飾キー併用時・長押し繰り返しではRキーで再生成しない', () => {
+    render(<App />);
+    const before = displayedPassword();
+    const lengthInput = screen.getByLabelText('パスワードの長さ');
+    lengthInput.focus();
+    fireEvent.keyDown(lengthInput, { key: 'r' });
+    fireEvent.keyDown(window, { key: 'r', ctrlKey: true });
+    fireEvent.keyDown(window, { key: 'r', metaKey: true });
+    fireEvent.keyDown(window, { key: 'r', altKey: true });
+    fireEvent.keyDown(window, { key: 'r', repeat: true });
+    fireEvent.keyDown(window, { key: 'r', isComposing: true });
+    fireEvent.keyDown(window, { key: 'x' });
+    expect(displayedPassword()).toBe(before);
+  });
+
   it('コピーボタンでクリップボードへコピーする', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup();

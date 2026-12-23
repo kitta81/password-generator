@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.8.0...password-generator-v0.9.0) (2026-12-23)
+
+
+### 新機能
+
+* Rキーでパスワードを再生成できるショートカットを追加する ([#31](https://github.com/kitta81/password-generator/issues/31)) ([d7e39c8](https://github.com/kitta81/password-generator/commit/d7e39c8183dc285a0500cd34da166bfa79061052))
+
 ## [0.8.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.7.0...password-generator-v0.8.0) (2026-12-22)
 
 

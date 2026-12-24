@@ -15,6 +15,7 @@ import {
   secureRandomInt,
   selectedCharsets,
   strengthLabel,
+  symbolRatioPercent,
 } from './logic';
 import type { PasswordOptions } from './types';
 
@@ -315,6 +316,17 @@ describe('countCharsets', () => {
     expect(counts.lowercase).toBeGreaterThanOrEqual(1);
     expect(counts.digits).toBeGreaterThanOrEqual(1);
     expect(counts.symbols).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('symbolRatioPercent', () => {
+  it('記号の割合を%で返す', () => {
+    expect(symbolRatioPercent(2, 8)).toBe(25);
+    expect(symbolRatioPercent(4, 4)).toBe(100);
+    expect(symbolRatioPercent(0, 8)).toBe(0);
+    expect(symbolRatioPercent(0, 0)).toBe(0);
+    expect(symbolRatioPercent(1, 4)).toBeCloseTo(25);
+    expect(symbolRatioPercent(1, 7)).toBeCloseTo(100 / 7);
   });
 });
 

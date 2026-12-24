@@ -142,6 +142,15 @@ export function countCharsets(password: string): CharsetCounts {
   return counts;
 }
 
+/**
+ * 生成結果に占める記号の割合（%、0〜100）。
+ * 空文字列は 0。表示用にその場で数えるだけで、保存・送信はしない。
+ */
+export function symbolRatioPercent(password: string): number {
+  if (password.length === 0) return 0;
+  return (countCharsets(password).symbols / password.length) * 100;
+}
+
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */
 export function estimateEntropyBits(options: PasswordOptions): number {
   const { length } = normalizeOptions(options);

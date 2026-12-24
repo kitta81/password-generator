@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.9.0...password-generator-v0.10.0) (2026-12-24)
+
+
+### 新機能
+
+* 生成結果の記号の割合表示を追加する ([#34](https://github.com/kitta81/password-generator/issues/34)) ([5d9a3f5](https://github.com/kitta81/password-generator/commit/5d9a3f571148f82ee6f7e2e9782a090e1bb58cb4))
+
 ## [0.9.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.8.0...password-generator-v0.9.0) (2026-12-23)
 
 

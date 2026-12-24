@@ -59,7 +59,7 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
       </Group>
       <Text size="sm" c="dimmed">
         文字種の内訳: 大文字 {counts.uppercase}文字 / 小文字 {counts.lowercase}文字 / 数字{' '}
-        {counts.digits}文字 / 記号 {counts.symbols}文字（全体の{symbolRatioPercent(password).toFixed(1)}%）
+        {counts.digits}文字 / 記号 {counts.symbols}文字（全体の{symbolRatioPercent(counts.symbols, password.length).toFixed(1)}%）
       </Text>
       <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
       <Text size="sm" c="dimmed">

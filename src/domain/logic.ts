@@ -144,11 +144,12 @@ export function countCharsets(password: string): CharsetCounts {
 
 /**
  * 生成結果に占める記号の割合（%、0〜100）。
- * 空文字列は 0。表示用にその場で数えるだけで、保存・送信はしない。
+ * 呼び出し側で数えた記号個数と全長を受け取り、文字種カウントを重複させない。
+ * 全長0は 0。表示用で、保存・送信はしない。
  */
-export function symbolRatioPercent(password: string): number {
-  if (password.length === 0) return 0;
-  return (countCharsets(password).symbols / password.length) * 100;
+export function symbolRatioPercent(symbolsCount: number, totalLength: number): number {
+  if (totalLength === 0) return 0;
+  return (symbolsCount / totalLength) * 100;
 }
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */

@@ -321,12 +321,12 @@ describe('countCharsets', () => {
 
 describe('symbolRatioPercent', () => {
   it('記号の割合を%で返す', () => {
-    expect(symbolRatioPercent('Abc123!@')).toBe(25);
-    expect(symbolRatioPercent('!@#$')).toBe(100);
-    expect(symbolRatioPercent('abcd1234')).toBe(0);
-    expect(symbolRatioPercent('')).toBe(0);
-    expect(symbolRatioPercent('abc!')).toBeCloseTo(25);
-    expect(symbolRatioPercent('abcdef!')).toBeCloseTo(100 / 7);
+    expect(symbolRatioPercent(2, 8)).toBe(25);
+    expect(symbolRatioPercent(4, 4)).toBe(100);
+    expect(symbolRatioPercent(0, 8)).toBe(0);
+    expect(symbolRatioPercent(0, 0)).toBe(0);
+    expect(symbolRatioPercent(1, 4)).toBeCloseTo(25);
+    expect(symbolRatioPercent(1, 7)).toBeCloseTo(100 / 7);
   });
 });
 

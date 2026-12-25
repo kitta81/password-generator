@@ -206,7 +206,7 @@ describe('App', () => {
     expect(symbolsOnly.length).toBeGreaterThan(0);
     expect(symbolsOnly.every((ch) => '!@#$%^&*-_'.includes(ch))).toBe(true);
     const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
-    expect(JSON.parse(raw).version).toBe(3);
+    expect(JSON.parse(raw).version).toBe(4);
     expect(JSON.parse(raw).options.symbolSet).toBe('minimal');
     expect(raw).not.toContain(displayedPassword());
   });
@@ -219,6 +219,15 @@ describe('App', () => {
     expect(displayedPassword()).not.toMatch(/[0O1lI]/);
     const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
     expect(JSON.parse(raw).options.excludeAmbiguous).toBe(true);
+  });
+
+  it('除外する文字を入力すると生成結果に含まれず、設定が保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(screen.getByLabelText('除外する文字'), 'abcABC012');
+    expect(displayedPassword()).not.toMatch(/[abcABC012]/);
+    const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
+    expect(JSON.parse(raw).options.excludedChars).toBe('abcABC012');
   });
 
   it('記号を無効にすると記号セットの選択も無効になる', async () => {

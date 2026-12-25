@@ -29,4 +29,6 @@ export interface PasswordOptions {
   symbolSet: SymbolSet;
   /** 紛らわしい文字（0 O 1 l I）を生成対象から除外するか */
   excludeAmbiguous: boolean;
+  /** 利用者が指定する除外文字（この文字列に含まれる文字を生成対象から除外する） */
+  excludedChars: string;
 }

@@ -11,6 +11,7 @@ const options: PasswordOptions = {
   symbols: true,
   symbolSet: 'minimal',
   excludeAmbiguous: true,
+  excludedChars: 'xyz',
 };
 
 beforeEach(() => {
@@ -67,6 +68,7 @@ describe('loadSettings / saveSettings', () => {
       symbols: false,
       symbolSet: 'standard',
       excludeAmbiguous: false,
+      excludedChars: '',
     });
   });
 
@@ -86,6 +88,7 @@ describe('loadSettings / saveSettings', () => {
       symbols: true,
       symbolSet: 'standard',
       excludeAmbiguous: false,
+      excludedChars: '',
     });
   });
 
@@ -112,6 +115,35 @@ describe('loadSettings / saveSettings', () => {
       symbols: false,
       symbolSet: 'minimal',
       excludeAmbiguous: false,
+      excludedChars: '',
+    });
+  });
+
+  it('version 3 の設定は除外文字なしとして移行して読む', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 3,
+        options: {
+          length: 20,
+          lowercase: true,
+          uppercase: true,
+          digits: true,
+          symbols: false,
+          symbolSet: 'minimal',
+          excludeAmbiguous: true,
+        },
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      length: 20,
+      lowercase: true,
+      uppercase: true,
+      digits: true,
+      symbols: false,
+      symbolSet: 'minimal',
+      excludeAmbiguous: true,
+      excludedChars: '',
     });
   });
 
@@ -123,6 +155,7 @@ describe('loadSettings / saveSettings', () => {
     expect(Object.keys(parsed.options as Record<string, unknown>).sort()).toEqual([
       'digits',
       'excludeAmbiguous',
+      'excludedChars',
       'length',
       'lowercase',
       'symbolSet',

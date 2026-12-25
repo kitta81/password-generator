@@ -39,6 +39,7 @@ const allOn: PasswordOptions = {
   symbols: true,
   symbolSet: 'standard',
   excludeAmbiguous: false,
+  excludedChars: '',
 };
 
 describe('selectedCharsets', () => {
@@ -59,6 +60,7 @@ describe('selectedCharsets', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       }),
     ).toEqual([CHARSETS.lowercase]);
   });
@@ -97,6 +99,7 @@ describe('generatePassword', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(42),
     );
@@ -122,6 +125,7 @@ describe('generatePassword', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(7),
     );
@@ -244,6 +248,7 @@ describe('記号セット', () => {
         symbols: true,
         symbolSet: 'minimal',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(42),
     );
@@ -362,9 +367,60 @@ describe('紛らわしい文字の除外', () => {
 
   it('全文字種無効＋除外ONでも小文字（lを除く）で生成する', () => {
     const password = generatePassword(
-      { ...allOn, lowercase: false, uppercase: false, digits: false, symbols: false, excludeAmbiguous: true },
+      {
+        ...allOn,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
+        symbols: false,
+        excludeAmbiguous: true,
+      },
       seededRandom(3),
     );
     expect(password).toMatch(/^[a-km-z]{16}$/);
+  });
+});
+
+describe('除外文字のカスタム入力', () => {
+  it('指定した文字が各プールから除かれる', () => {
+    const charsets = selectedCharsets({ ...allOn, excludedChars: 'aA0!' });
+    for (const charset of charsets) {
+      for (const ch of 'aA0!') expect(charset).not.toContain(ch);
+    }
+  });
+
+  it('生成結果に除外文字が含まれず、エントロピー概算も除外後で計算される', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const password = generatePassword(
+        { ...allOn, length: 64, excludedChars: 'abcABC012' },
+        seededRandom(seed),
+      );
+      expect(password).not.toMatch(/[abcABC012]/);
+    }
+    expect(estimateEntropyBits({ ...allOn, excludedChars: 'abcABC012' })).toBeLessThan(
+      estimateEntropyBits(allOn),
+    );
+  });
+
+  it('除外で空になった文字種はプールから外れる', () => {
+    const charsets = selectedCharsets({ ...allOn, excludedChars: '0123456789' });
+    expect(charsets).toHaveLength(3);
+    expect(charsets.join('')).not.toMatch(/[0-9]/);
+  });
+
+  it('全プールが空になる場合は小文字にフォールバックして生成できる', () => {
+    const password = generatePassword(
+      {
+        ...allOn,
+        excludedChars:
+          'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[]{};:,.<>?',
+      },
+      seededRandom(3),
+    );
+    expect(password).toMatch(/^[a-z]{16}$/);
+  });
+
+  it('除外文字の重複は正規化で除かれる', () => {
+    expect(normalizeOptions({ ...allOn, excludedChars: 'aabbaa' }).excludedChars).toBe('ab');
   });
 });

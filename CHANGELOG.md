@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.10.0...password-generator-v0.11.0) (2026-12-25)
+
+
+### 新機能
+
+* 除外文字をカスタム入力できるようにする ([#37](https://github.com/kitta81/password-generator/issues/37)) ([4136851](https://github.com/kitta81/password-generator/commit/4136851105ac9c17664674419263dca40adc5bcc))
+
 ## [0.10.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.9.0...password-generator-v0.10.0) (2026-12-24)
 
 

@@ -39,6 +39,7 @@ const allOn: PasswordOptions = {
   symbols: true,
   symbolSet: 'standard',
   excludeAmbiguous: false,
+  excludedChars: '',
 };
 
 describe('selectedCharsets', () => {
@@ -59,6 +60,7 @@ describe('selectedCharsets', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       }),
     ).toEqual([CHARSETS.lowercase]);
   });
@@ -97,6 +99,7 @@ describe('generatePassword', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(42),
     );
@@ -122,6 +125,7 @@ describe('generatePassword', () => {
         symbols: false,
         symbolSet: 'standard',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(7),
     );
@@ -244,6 +248,7 @@ describe('記号セット', () => {
         symbols: true,
         symbolSet: 'minimal',
         excludeAmbiguous: false,
+        excludedChars: '',
       },
       seededRandom(42),
     );
@@ -362,7 +367,14 @@ describe('紛らわしい文字の除外', () => {
 
   it('全文字種無効＋除外ONでも小文字（lを除く）で生成する', () => {
     const password = generatePassword(
-      { ...allOn, lowercase: false, uppercase: false, digits: false, symbols: false, excludeAmbiguous: true },
+      {
+        ...allOn,
+        lowercase: false,
+        uppercase: false,
+        digits: false,
+        symbols: false,
+        excludeAmbiguous: true,
+      },
       seededRandom(3),
     );
     expect(password).toMatch(/^[a-km-z]{16}$/);

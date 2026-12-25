@@ -206,7 +206,7 @@ describe('App', () => {
     expect(symbolsOnly.length).toBeGreaterThan(0);
     expect(symbolsOnly.every((ch) => '!@#$%^&*-_'.includes(ch))).toBe(true);
     const raw = localStorage.getItem(SETTINGS_KEY) ?? '';
-    expect(JSON.parse(raw).version).toBe(3);
+    expect(JSON.parse(raw).version).toBe(4);
     expect(JSON.parse(raw).options.symbolSet).toBe('minimal');
     expect(raw).not.toContain(displayedPassword());
   });

@@ -36,6 +36,7 @@ export const DEFAULT_OPTIONS: PasswordOptions = {
   symbols: true,
   symbolSet: 'standard',
   excludeAmbiguous: false,
+  excludedChars: '',
 };
 
 /** 0以上maxExclusive未満の整数を返す乱数。テストでは決定的な関数を注入する。 */
@@ -57,17 +58,12 @@ export function secureRandomInt(maxExclusive: number): number {
   return value % maxExclusive;
 }
 
-/** 紛らわしい文字をプールから除く。 */
-const AMBIGUOUS_PATTERN = new RegExp(`[${AMBIGUOUS_CHARS}]`, 'g');
-
-function excludeAmbiguousChars(charset: string): string {
-  return charset.replace(AMBIGUOUS_PATTERN, '');
-}
-
 /**
  * 有効な文字種のプール一覧。全て無効なら小文字にフォールバックする。
- * 除外オプションONのときは各プールから紛らわしい文字を除く
- * （どのプールも空にはならない）。
+ * 除外オプションONのときは紛らわしい文字を、除外文字が指定されていれば
+ * その文字も各プールから除く。除外で空になったプールは外し、
+ * 全プールが空になる場合は小文字（除外適用後、それも空なら小文字全体）に
+ * フォールバックして生成を止めない。
  */
 export function selectedCharsets(options: PasswordOptions): string[] {
   const charsets: string[] = [];
@@ -76,7 +72,17 @@ export function selectedCharsets(options: PasswordOptions): string[] {
   if (options.digits) charsets.push(CHARSETS.digits);
   if (options.symbols) charsets.push(SYMBOL_SETS[options.symbolSet] ?? SYMBOL_SETS.standard);
   const selected = charsets.length > 0 ? charsets : [CHARSETS.lowercase];
-  return options.excludeAmbiguous ? selected.map(excludeAmbiguousChars) : selected;
+  const excluded = new Set([
+    ...(options.excludeAmbiguous ? AMBIGUOUS_CHARS : ''),
+    ...(options.excludedChars ?? ''),
+  ]);
+  if (excluded.size === 0) return selected;
+  const filtered = selected
+    .map((charset) => [...charset].filter((ch) => !excluded.has(ch)).join(''))
+    .filter((charset) => charset.length > 0);
+  if (filtered.length > 0) return filtered;
+  const fallback = [...CHARSETS.lowercase].filter((ch) => !excluded.has(ch)).join('');
+  return [fallback.length > 0 ? fallback : CHARSETS.lowercase];
 }
 
 /** 長さを8〜64の整数に丸め、不正な記号セットは標準にする。 */
@@ -85,7 +91,9 @@ export function normalizeOptions(options: PasswordOptions): PasswordOptions {
     ? Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(options.length)))
     : DEFAULT_OPTIONS.length;
   const symbolSet: SymbolSet = options.symbolSet === 'minimal' ? 'minimal' : 'standard';
-  return { ...options, length, symbolSet };
+  // 除外文字は重複を除き、保存が肥大しないよう上限を設ける
+  const excludedChars = [...new Set([...(options.excludedChars ?? '')])].slice(0, 128).join('');
+  return { ...options, length, symbolSet, excludedChars };
 }
 
 /**

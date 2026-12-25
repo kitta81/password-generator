@@ -6,7 +6,7 @@ import type { PasswordOptions } from './types';
  * 生成したパスワードは保存しない。
  */
 export const SETTINGS_KEY = 'password-generator-settings';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 interface StoredSettings {
   version: number;
@@ -28,6 +28,8 @@ function parseOptions(value: unknown): PasswordOptions {
     symbolSet: raw.symbolSet === 'minimal' ? 'minimal' : 'standard',
     // version 2 以前には除外オプションが無いため、欠けていればOFFとして移行する
     excludeAmbiguous: bool('excludeAmbiguous'),
+    // version 3 以前には除外文字が無いため、欠けていれば空として移行する
+    excludedChars: typeof raw.excludedChars === 'string' ? raw.excludedChars : '',
   });
 }
 
@@ -36,9 +38,9 @@ export function loadSettings(): PasswordOptions {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_OPTIONS };
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
-    // version 1（記号セット導入前）・2（除外オプション導入前）も移行して読む。
-    // それ以外の未知バージョンは既定値
-    const supportedVersions: (number | undefined)[] = [1, 2, SCHEMA_VERSION];
+    // version 1（記号セット導入前）・2（除外オプション導入前）・
+    // 3（除外文字導入前）も移行して読む。それ以外の未知バージョンは既定値
+    const supportedVersions: (number | undefined)[] = [1, 2, 3, SCHEMA_VERSION];
     if (!parsed || typeof parsed !== 'object' || !supportedVersions.includes(parsed.version)) {
       return { ...DEFAULT_OPTIONS };
     }

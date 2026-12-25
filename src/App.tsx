@@ -9,6 +9,7 @@ import {
   Slider,
   Stack,
   Text,
+  TextInput,
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
@@ -174,6 +175,15 @@ export default function App() {
               checked={options.excludeAmbiguous}
               onChange={(event) =>
                 applyOptions({ ...options, excludeAmbiguous: event.currentTarget.checked })
+              }
+            />
+            <TextInput
+              label="除外する文字"
+              description="入力した文字は生成対象から除外されます"
+              placeholder="例: !@#"
+              value={options.excludedChars}
+              onChange={(event) =>
+                applyOptions({ ...options, excludedChars: event.currentTarget.value })
               }
             />
           </Stack>

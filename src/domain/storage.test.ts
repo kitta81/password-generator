@@ -115,6 +115,34 @@ describe('loadSettings / saveSettings', () => {
     });
   });
 
+  it('version 3 の設定は除外文字なしとして移行して読む', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 3,
+        options: {
+          length: 20,
+          lowercase: true,
+          uppercase: true,
+          digits: true,
+          symbols: false,
+          symbolSet: 'minimal',
+          excludeAmbiguous: true,
+        },
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      length: 20,
+      lowercase: true,
+      uppercase: true,
+      digits: true,
+      symbols: false,
+      symbolSet: 'minimal',
+      excludeAmbiguous: true,
+      excludedChars: '',
+    });
+  });
+
   it('保存するのは設定だけで、パスワードは含めない', () => {
     saveSettings(options);
     const raw = localStorage.getItem(SETTINGS_KEY) ?? '';

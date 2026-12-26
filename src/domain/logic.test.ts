@@ -6,6 +6,7 @@ import {
   DEFAULT_OPTIONS,
   MAX_LENGTH,
   MIN_LENGTH,
+  charsetRatioPercent,
   countCharsets,
   estimateCrackTimeLabel,
   estimateEntropyBits,
@@ -335,6 +336,15 @@ describe('countCharsets', () => {
     expect(counts.lowercase).toBeGreaterThanOrEqual(1);
     expect(counts.digits).toBeGreaterThanOrEqual(1);
     expect(counts.symbols).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('charsetRatioPercent', () => {
+  it('文字種の割合を%で返す（大文字など）', () => {
+    expect(charsetRatioPercent(4, 16)).toBe(25);
+    expect(charsetRatioPercent(0, 16)).toBe(0);
+    expect(charsetRatioPercent(0, 0)).toBe(0);
+    expect(charsetRatioPercent(1, 7)).toBeCloseTo(100 / 7);
   });
 });
 

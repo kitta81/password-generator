@@ -34,7 +34,7 @@ describe('App', () => {
     const password = displayedPassword();
     const breakdown = screen.getByText(/文字種の内訳:/).textContent ?? '';
     const match = breakdown.match(
-      /大文字 (\d+)文字（全体の[\d.]+%） \/ 小文字 (\d+)文字 \/ 数字 (\d+)文字（全体の[\d.]+%） \/ 記号 (\d+)文字/,
+      /大文字 (\d+)文字（全体の[\d.]+%） \/ 小文字 (\d+)文字 \/ 数字 (\d+)文字（全体の[\d.]+%） \/ 記号 (\d+)文字（全体の[\d.]+%）/,
     );
     expect(match).not.toBeNull();
     const [, upper, lower, digits, symbols] = (match ?? []).map(Number);

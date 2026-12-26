@@ -12,7 +12,7 @@
 | ファイル                             | 主な公開物                                                                                                                                                                                                                             | 役割                                                               |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `src/domain/types.ts`                | `PasswordOptions` / `CharsetCounts`                                                                                                                                                                                                    | 設定と文字種内訳の形の定義                                         |
-| `src/domain/logic.ts`                | `generatePassword` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `groupPassword` / `countCharsets` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` / `SYMBOL_SETS` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
+| `src/domain/logic.ts`                | `generatePassword` / `generatePasswords` / `secureRandomInt` / `selectedCharsets` / `normalizeOptions` / `groupPassword` / `countCharsets` / `estimateEntropyBits` / `strengthLabel` / `estimateCrackTimeLabel` / `CRACK_GUESSES_PER_SECOND` / `SYMBOL_SETS` | 生成・乱数・強度概算。生成は純粋関数で、乱数は引数で渡す           |
 | `src/domain/storage.ts`              | `loadSettings` / `saveSettings`                                                                                                                                                                                                        | localStorage への設定の保存・読み込みと、壊れたデータの防御        |
 | `src/components/PasswordDisplay.tsx` | `PasswordDisplay`                                                                                                                                                                                                                      | 生成結果の表示、コピー、文字種内訳と強度の目安表示                 |
 | `src/App.tsx`                        | `App` コンポーネント                                                                                                                                                                                                                   | 組み立て専用。設定と生成結果の状態、設定変更時の再生成、保存の同期 |
@@ -22,6 +22,7 @@
 
 - 設定は React の state で持ち、初期値は localStorage から読み込む。生成結果も state で持ち、初期表示時に1つ生成する
 - 設定（長さ・文字種）が変わるたびに再生成し、設定を localStorage へ保存する（`useEffect`）
+- 10件一覧は `generatePasswords`（純粋関数）で生成して state に持ち、設定変更で消す。保存・送信はしない
 - 全ての文字種が無効になる変更は受け付けない（UI側で抑止し、ロジック側でも小文字へフォールバックする二重の防御）
 - 「再生成する」で同じ設定のまま生成し直す。Rキーのショートカットも `App` の `useEffect` で `keydown` を購読して同じ再生成を行い、入力欄フォーカス中・修飾キー併用時・長押し繰り返し（`repeat`）は対象外にする
 

@@ -173,10 +173,6 @@ export function charsetRatioPercent(count: number, totalLength: number): number 
   return (count / totalLength) * 100;
 }
 
-/** 生成結果に占める記号の割合（%、0〜100）。 */
-export function symbolRatioPercent(symbolsCount: number, totalLength: number): number {
-  return charsetRatioPercent(symbolsCount, totalLength);
-}
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */
 export function estimateEntropyBits(options: PasswordOptions): number {

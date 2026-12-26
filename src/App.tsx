@@ -125,12 +125,12 @@ export default function App() {
           </Button>
           {passwordList.length > 0 && (
             <Paper withBorder p="md" radius="md">
-              <Text fw={500} mb="xs">
+              <Text id="password-list-title" fw={500} mb="xs">
                 生成したパスワード一覧（{passwordList.length}件）
               </Text>
-              <List aria-label={`生成したパスワード一覧（${passwordList.length}件）`}>
+              <List aria-labelledby="password-list-title">
                 {passwordList.map((item, index) => (
-                  <List.Item key={`${index}-${item}`}>
+                  <List.Item key={index}>
                     <Text ff="monospace" style={{ wordBreak: 'break-all' }}>
                       {groupPassword(item)}
                     </Text>

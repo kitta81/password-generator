@@ -6,6 +6,7 @@ import {
   DEFAULT_OPTIONS,
   MAX_LENGTH,
   MIN_LENGTH,
+  charsetRatioPercent,
   countCharsets,
   estimateCrackTimeLabel,
   estimateEntropyBits,
@@ -16,7 +17,6 @@ import {
   secureRandomInt,
   selectedCharsets,
   strengthLabel,
-  symbolRatioPercent,
 } from './logic';
 import type { PasswordOptions } from './types';
 
@@ -338,16 +338,15 @@ describe('countCharsets', () => {
   });
 });
 
-describe('symbolRatioPercent', () => {
-  it('記号の割合を%で返す', () => {
-    expect(symbolRatioPercent(2, 8)).toBe(25);
-    expect(symbolRatioPercent(4, 4)).toBe(100);
-    expect(symbolRatioPercent(0, 8)).toBe(0);
-    expect(symbolRatioPercent(0, 0)).toBe(0);
-    expect(symbolRatioPercent(1, 4)).toBeCloseTo(25);
-    expect(symbolRatioPercent(1, 7)).toBeCloseTo(100 / 7);
+describe('charsetRatioPercent', () => {
+  it('文字種の割合を%で返す（大文字など）', () => {
+    expect(charsetRatioPercent(4, 16)).toBe(25);
+    expect(charsetRatioPercent(0, 16)).toBe(0);
+    expect(charsetRatioPercent(0, 0)).toBe(0);
+    expect(charsetRatioPercent(1, 7)).toBeCloseTo(100 / 7);
   });
 });
+
 
 describe('紛らわしい文字の除外', () => {
   it('除外ONでは各プールから 0 O 1 l I が除かれる', () => {

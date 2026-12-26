@@ -3,7 +3,9 @@ import {
   Checkbox,
   Container,
   Group,
+  List,
   MantineProvider,
+  Paper,
   NumberInput,
   Radio,
   Slider,
@@ -20,6 +22,8 @@ import {
   MIN_LENGTH,
   estimateEntropyBits,
   generatePassword,
+  generatePasswords,
+  groupPassword,
 } from './domain/logic';
 import { loadSettings, saveSettings } from './domain/storage';
 import type { PasswordOptions, SymbolSet } from './domain/types';
@@ -36,6 +40,7 @@ const CHARSET_LABELS: { key: CharsetKey; label: string }[] = [
 export default function App() {
   const [options, setOptions] = useState<PasswordOptions>(() => loadSettings());
   const [password, setPassword] = useState<string>(() => generatePassword(options));
+  const [passwordList, setPasswordList] = useState<string[]>([]);
 
   useEffect(() => {
     saveSettings(options);
@@ -71,6 +76,8 @@ export default function App() {
   const applyOptions = (next: PasswordOptions) => {
     setOptions(next);
     setPassword(generatePassword(next));
+    // 設定が変わったら古い設定で生成した一覧は消す
+    setPasswordList([]);
   };
 
   const handleLengthChange = (value: number | string) => {
@@ -109,6 +116,29 @@ export default function App() {
           <Text size="sm" c="dimmed">
             キーボードのRキーでも再生成できます
           </Text>
+          <Button
+            size="lg"
+            variant="light"
+            onClick={() => setPasswordList(generatePasswords(options, 10))}
+          >
+            10件生成する
+          </Button>
+          {passwordList.length > 0 && (
+            <Paper withBorder p="md" radius="md">
+              <Text id="password-list-title" fw={500} mb="xs">
+                生成したパスワード一覧（{passwordList.length}件）
+              </Text>
+              <List aria-labelledby="password-list-title">
+                {passwordList.map((item, index) => (
+                  <List.Item key={index}>
+                    <Text ff="monospace" style={{ wordBreak: 'break-all' }}>
+                      {groupPassword(item)}
+                    </Text>
+                  </List.Item>
+                ))}
+              </List>
+            </Paper>
+          )}
 
           <Stack gap="xs">
             <Group justify="space-between" align="center">

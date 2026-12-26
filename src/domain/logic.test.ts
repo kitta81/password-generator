@@ -10,6 +10,7 @@ import {
   estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
+  generatePasswords,
   groupPassword,
   normalizeOptions,
   secureRandomInt,
@@ -281,6 +282,19 @@ describe('groupPassword', () => {
   it('区切りを除くと元のパスワードに戻る', () => {
     const password = 'Ab3!xY9zqwerty12';
     expect(groupPassword(password).replaceAll(' ', '')).toBe(password);
+  });
+});
+
+describe('generatePasswords', () => {
+  it('指定した件数だけ、設定どおりの長さで生成する', () => {
+    const passwords = generatePasswords(allOn, 10, seededRandom(3));
+    expect(passwords).toHaveLength(10);
+    for (const password of passwords) expect(password).toHaveLength(16);
+  });
+
+  it('件数が0以下なら空配列を返す', () => {
+    expect(generatePasswords(allOn, 0, seededRandom(3))).toEqual([]);
+    expect(generatePasswords(allOn, -1, seededRandom(3))).toEqual([]);
   });
 });
 

@@ -122,6 +122,19 @@ export function generatePassword(
 }
 
 /**
+ * 同じ設定で指定した件数だけパスワードを生成する。
+ * 件数が0以下（または非有限）なら空配列。生成結果は保存・送信しない。
+ */
+export function generatePasswords(
+  options: PasswordOptions,
+  count: number,
+  randomInt: RandomInt = secureRandomInt,
+): string[] {
+  if (!Number.isFinite(count) || count <= 0) return [];
+  return Array.from({ length: Math.floor(count) }, () => generatePassword(options, randomInt));
+}
+
+/**
  * 表示用にパスワードを4文字ごとに半角スペースで区切る。
  * 末尾の余りはそのままにし、末尾へ区切りは付けない。
  * コピー・内訳計算には区切りなしの元のパスワードを使う。

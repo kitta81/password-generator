@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.11.0...password-generator-v0.12.0) (2026-12-26)
+
+
+### 新機能
+
+* 一度に10件生成して一覧表示する ([#40](https://github.com/kitta81/password-generator/issues/40)) ([12ecacf](https://github.com/kitta81/password-generator/commit/12ecacf01ce8f8c6772f491ed326756a746fef87))
+* 大文字の割合を表示する ([#43](https://github.com/kitta81/password-generator/issues/43)) ([69d26f4](https://github.com/kitta81/password-generator/commit/69d26f48ed5d4444d325aa0a9ddde858364988b1))
+* 数字の割合を表示する ([#45](https://github.com/kitta81/password-generator/issues/45)) ([ca7593f](https://github.com/kitta81/password-generator/commit/ca7593fa33cf45f9b7b4ba3f25e9ea9189877b99))
+
 ## [0.11.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.10.0...password-generator-v0.11.0) (2026-12-25)
 
 

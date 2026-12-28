@@ -1,4 +1,4 @@
-import type { CharsetCounts, PasswordOptions, SymbolSet } from './types';
+import type { CharsetCounts, DuplicateCounts, PasswordOptions, SymbolSet } from './types';
 
 /** 文字種ごとの文字プール（記号は SYMBOL_SETS で別に持つ）。 */
 export const CHARSETS = {
@@ -173,6 +173,16 @@ export function charsetRatioPercent(count: number, totalLength: number): number 
   return (count / totalLength) * 100;
 }
 
+
+/**
+ * 生成結果のユニーク文字数と重複文字数（全長−ユニーク、2回目以降の出現数）を数える。
+ * 個数を表示するためだけに使い、パスワード自体は保存・送信しない。
+ */
+export function countDuplicateCharacters(password: string): DuplicateCounts {
+  const chars = [...password];
+  const uniqueCharacters = new Set(chars).size;
+  return { uniqueCharacters, duplicateCharacters: chars.length - uniqueCharacters };
+}
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */
 export function estimateEntropyBits(options: PasswordOptions): number {

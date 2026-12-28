@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   charsetRatioPercent,
   countCharsets,
+  countDuplicateCharacters,
   estimateCrackTimeLabel,
   groupPassword,
   strengthLabel,
@@ -27,6 +28,7 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
   const copied = copiedPassword === password;
   const label = strengthLabel(entropyBits);
   const counts = countCharsets(password);
+  const duplicates = countDuplicateCharacters(password);
 
   const handleCopy = async () => {
     try {
@@ -66,6 +68,10 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
         {charsetRatioPercent(counts.digits, password.length).toFixed(1)}%） / 記号 {counts.symbols}
         文字（全体の
         {charsetRatioPercent(counts.symbols, password.length).toFixed(1)}%）
+      </Text>
+      <Text size="sm" c="dimmed">
+        重複文字数: {duplicates.duplicateCharacters}文字（ユニーク {duplicates.uniqueCharacters}
+        文字）
       </Text>
       <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
       <Text size="sm" c="dimmed">

@@ -34,7 +34,7 @@ describe('App', () => {
     const password = displayedPassword();
     const breakdown = screen.getByText(/文字種の内訳:/).textContent ?? '';
     const match = breakdown.match(
-      /大文字 (\d+)文字（全体の[\d.]+%） \/ 小文字 (\d+)文字 \/ 数字 (\d+)文字（全体の[\d.]+%） \/ 記号 (\d+)文字（全体の[\d.]+%）/,
+      /大文字 (\d+)文字（全体の[\d.]+%） \/ 小文字 (\d+)文字（全体の[\d.]+%） \/ 数字 (\d+)文字（全体の[\d.]+%） \/ 記号 (\d+)文字（全体の[\d.]+%）/,
     );
     expect(match).not.toBeNull();
     const [, upper, lower, digits, symbols] = (match ?? []).map(Number);
@@ -43,7 +43,9 @@ describe('App', () => {
     expect(digits).toBe([...password].filter((ch) => /[0-9]/.test(ch)).length);
     expect(symbols).toBe([...password].filter((ch) => !/[A-Za-z0-9]/.test(ch)).length);
     expect(upper + lower + digits + symbols).toBe(password.length);
-    // 記号と大文字の割合（小数第1位）も表示される
+    // 記号・大文字・小文字の割合（小数第1位）も表示される
+    const lowerRatio = ((lower / password.length) * 100).toFixed(1);
+    expect(breakdown).toContain(`小文字 ${lower}文字（全体の${lowerRatio}%）`);
     const ratio = ((symbols / password.length) * 100).toFixed(1);
     expect(breakdown).toContain(`記号 ${symbols}文字（全体の${ratio}%）`);
     const upperRatio = ((upper / password.length) * 100).toFixed(1);
@@ -59,7 +61,7 @@ describe('App', () => {
     await user.click(screen.getByLabelText('数字 (0-9)'));
     await user.click(screen.getByLabelText('記号 (!@#$…)'));
     expect(screen.getByText(/文字種の内訳:/)).toHaveTextContent(
-      '文字種の内訳: 大文字 0文字（全体の0.0%） / 小文字 16文字 / 数字 0文字（全体の0.0%） / 記号 0文字（全体の0.0%）',
+      '文字種の内訳: 大文字 0文字（全体の0.0%） / 小文字 16文字（全体の100.0%） / 数字 0文字（全体の0.0%） / 記号 0文字（全体の0.0%）',
     );
   });
 

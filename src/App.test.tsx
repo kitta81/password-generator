@@ -126,7 +126,9 @@ describe('App', () => {
   it('10件生成ボタンで現在の設定のまま10件を一覧表示し、設定変更で消える', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.queryByRole('list', { name: '生成したパスワード一覧（10件）' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('list', { name: '生成したパスワード一覧（10件）' }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '10件生成する' }));
     const list = screen.getByRole('list', { name: '生成したパスワード一覧（10件）' });
     const items = list.querySelectorAll('li');
@@ -136,7 +138,9 @@ describe('App', () => {
     }
     // 設定を変更すると古い設定の一覧は消える
     fireEvent.change(screen.getByLabelText('パスワードの長さ'), { target: { value: '24' } });
-    expect(screen.queryByRole('list', { name: '生成したパスワード一覧（10件）' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('list', { name: '生成したパスワード一覧（10件）' }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '10件生成する' }));
     const items24 = screen
       .getByRole('list', { name: '生成したパスワード一覧（10件）' })

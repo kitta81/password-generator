@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.13.0...password-generator-v0.14.0) (2026-12-28)
+
+
+### 新機能
+
+* 生成結果の重複文字数とユニーク文字数を表示する ([#52](https://github.com/kitta81/password-generator/issues/52)) ([0d4c93d](https://github.com/kitta81/password-generator/commit/0d4c93da9b4a063945acd7cab1e18f9eba1047f5))
+
 ## [0.13.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.12.0...password-generator-v0.13.0) (2026-12-28)
 
 

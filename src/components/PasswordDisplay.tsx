@@ -70,8 +70,7 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
         {charsetRatioPercent(counts.symbols, password.length).toFixed(1)}%）
       </Text>
       <Text size="sm" c="dimmed">
-        重複文字数: {duplicates.duplicateCharacters}文字（ユニーク {duplicates.uniqueCharacters}
-        文字）
+        {`重複文字数: ${duplicates.duplicateCharacters}文字（ユニーク ${duplicates.uniqueCharacters}文字）`}
       </Text>
       <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
       <Text size="sm" c="dimmed">

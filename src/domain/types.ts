@@ -10,6 +10,14 @@ export interface CharsetCounts {
   symbols: number;
 }
 
+/** 生成結果の重複の数え方。パスワード自体は保存しない。 */
+export interface DuplicateCounts {
+  /** ユニークな文字の種類数 */
+  uniqueCharacters: number;
+  /** 重複文字数（全長−ユニーク文字数。2回目以降の出現数） */
+  duplicateCharacters: number;
+}
+
 /** 記号セット。minimal は少なめ、standard は標準。 */
 export type SymbolSet = 'minimal' | 'standard';
 

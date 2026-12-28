@@ -65,6 +65,15 @@ describe('App', () => {
     );
   });
 
+  it('生成結果の重複文字数とユニーク文字数を表示する', () => {
+    render(<App />);
+    const password = displayedPassword();
+    const unique = new Set([...password]).size;
+    expect(
+      screen.getByText(`重複文字数: ${password.length - unique}文字（ユニーク ${unique}文字）`),
+    ).toBeInTheDocument();
+  });
+
   it('推定解読時間と推定前提を表示する', () => {
     render(<App />);
     expect(screen.getByText(/推定解読時間:/)).toBeInTheDocument();

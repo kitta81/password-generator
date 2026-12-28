@@ -8,6 +8,7 @@ import {
   MIN_LENGTH,
   charsetRatioPercent,
   countCharsets,
+  countDuplicateCharacters,
   estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
@@ -435,5 +436,33 @@ describe('除外文字のカスタム入力', () => {
 
   it('除外文字の重複は正規化で除かれる', () => {
     expect(normalizeOptions({ ...allOn, excludedChars: 'aabbaa' }).excludedChars).toBe('ab');
+  });
+});
+
+describe('countDuplicateCharacters', () => {
+  it('重複がなければ重複文字数は0でユニークは全長と一致する', () => {
+    expect(countDuplicateCharacters('Abc123!@')).toEqual({
+      uniqueCharacters: 8,
+      duplicateCharacters: 0,
+    });
+  });
+
+  it('重複文字数は全長からユニーク文字数を引いた数（2回目以降の出現数）', () => {
+    // a が3回・b が2回・c が1回: ユニーク3、全長6、重複3
+    expect(countDuplicateCharacters('aaabbc')).toEqual({
+      uniqueCharacters: 3,
+      duplicateCharacters: 3,
+    });
+    expect(countDuplicateCharacters('aaaa')).toEqual({
+      uniqueCharacters: 1,
+      duplicateCharacters: 3,
+    });
+  });
+
+  it('空文字列はどちらも0', () => {
+    expect(countDuplicateCharacters('')).toEqual({
+      uniqueCharacters: 0,
+      duplicateCharacters: 0,
+    });
   });
 });

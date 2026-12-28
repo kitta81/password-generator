@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.12.0...password-generator-v0.13.0) (2026-12-28)
+
+
+### 新機能
+
+* 内訳に小文字の割合を表示する ([#47](https://github.com/kitta81/password-generator/issues/47)) ([92fd73a](https://github.com/kitta81/password-generator/commit/92fd73ace10c8d3c77aa5d96a3e46547dbf7f844))
+
 ## [0.12.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.11.0...password-generator-v0.12.0) (2026-12-26)
 
 

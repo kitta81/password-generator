@@ -4,6 +4,7 @@ import {
   charsetRatioPercent,
   countCharsets,
   countDuplicateCharacters,
+  countSymbolKinds,
   estimateCrackTimeLabel,
   groupPassword,
   strengthLabel,
@@ -71,6 +72,9 @@ export function PasswordDisplay({ password, entropyBits }: PasswordDisplayProps)
       </Text>
       <Text size="sm" c="dimmed">
         {`重複文字数: ${duplicates.duplicateCharacters}文字（ユニーク ${duplicates.uniqueCharacters}文字）`}
+      </Text>
+      <Text size="sm" c="dimmed">
+        {`記号の種類数: ${countSymbolKinds(password)}種類`}
       </Text>
       <Progress value={Math.min(100, (entropyBits / 128) * 100)} color={STRENGTH_COLORS[label]} />
       <Text size="sm" c="dimmed">

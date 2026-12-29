@@ -173,7 +173,6 @@ export function charsetRatioPercent(count: number, totalLength: number): number 
   return (count / totalLength) * 100;
 }
 
-
 /**
  * 生成結果のユニーク文字数と重複文字数（全長−ユニーク、2回目以降の出現数）を数える。
  * 個数を表示するためだけに使い、パスワード自体は保存・送信しない。
@@ -182,6 +181,15 @@ export function countDuplicateCharacters(password: string): DuplicateCounts {
   const chars = [...password];
   const uniqueCharacters = new Set(chars).size;
   return { uniqueCharacters, duplicateCharacters: chars.length - uniqueCharacters };
+}
+
+/**
+ * 生成結果に含まれる記号の種類数（同じ記号は1種類として数える）。
+ * 英数字以外は記号として数える。個数を表示するためだけに使い、
+ * パスワード自体は保存・送信しない。
+ */
+export function countSymbolKinds(password: string): number {
+  return new Set(password.replace(/[a-zA-Z0-9]/g, '')).size;
 }
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */

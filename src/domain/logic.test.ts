@@ -9,6 +9,7 @@ import {
   charsetRatioPercent,
   countCharsets,
   countDuplicateCharacters,
+  countSymbolKinds,
   estimateCrackTimeLabel,
   estimateEntropyBits,
   generatePassword,
@@ -436,6 +437,17 @@ describe('除外文字のカスタム入力', () => {
 
   it('除外文字の重複は正規化で除かれる', () => {
     expect(normalizeOptions({ ...allOn, excludedChars: 'aabbaa' }).excludedChars).toBe('ab');
+  });
+});
+
+describe('countSymbolKinds', () => {
+  it('記号の種類数を重複を除いて数える', () => {
+    expect(countSymbolKinds('Ab1!@!#@')).toBe(3);
+    expect(countSymbolKinds('!!!!')).toBe(1);
+  });
+  it('記号がなければ0', () => {
+    expect(countSymbolKinds('Abc123')).toBe(0);
+    expect(countSymbolKinds('')).toBe(0);
   });
 });
 

@@ -189,17 +189,7 @@ export function countDuplicateCharacters(password: string): DuplicateCounts {
  * パスワード自体は保存・送信しない。
  */
 export function countSymbolKinds(password: string): number {
-  const kinds = new Set<string>();
-  for (const ch of password) {
-    if (
-      !CHARSETS.uppercase.includes(ch) &&
-      !CHARSETS.lowercase.includes(ch) &&
-      !CHARSETS.digits.includes(ch)
-    ) {
-      kinds.add(ch);
-    }
-  }
-  return kinds.size;
+  return new Set(password.replace(/[a-zA-Z0-9]/g, '')).size;
 }
 
 /** エントロピーの概算（ビット）。長さ×log2(文字プールサイズ)。 */

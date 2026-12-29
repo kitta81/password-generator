@@ -74,6 +74,13 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('生成結果の記号の種類数を表示する', () => {
+    render(<App />);
+    const password = displayedPassword();
+    const kinds = new Set([...password].filter((ch) => !/[A-Za-z0-9]/.test(ch))).size;
+    expect(screen.getByText(`記号の種類数: ${kinds}種類`)).toBeInTheDocument();
+  });
+
   it('推定解読時間と推定前提を表示する', () => {
     render(<App />);
     expect(screen.getByText(/推定解読時間:/)).toBeInTheDocument();

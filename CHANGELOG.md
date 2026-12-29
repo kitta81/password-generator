@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.14.0...password-generator-v0.15.0) (2026-12-29)
+
+
+### 新機能
+
+* 生成結果の記号の種類数を表示する ([#55](https://github.com/kitta81/password-generator/issues/55)) ([f1f5843](https://github.com/kitta81/password-generator/commit/f1f584376811dc2a9144ce3199325aff144c3dca))
+
 ## [0.14.0](https://github.com/kitta81/password-generator/compare/password-generator-v0.13.0...password-generator-v0.14.0) (2026-12-28)
 
 
